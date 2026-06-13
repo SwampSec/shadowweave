@@ -1,0 +1,26 @@
+# pyproject.toml
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shadowweave"
+version = "0.2.0"
+description = "Manual-first scaffolding tool for AI red-teaming methodology and reporting (educational)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+    "requests>=2.31",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+]
+
+[project.scripts]
+shadowweave = "shadowweave.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["shadowweave*"]
