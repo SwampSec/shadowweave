@@ -85,6 +85,13 @@ def load_findings(slug: str) -> list[dict[str, Any]]:
 
 def add_finding(slug: str, payload: dict[str, Any]) -> dict[str, Any]:
     findings = load_findings(slug)
+    from shadowweave.core.methodology.scoring import scoring_fields
+
+    tags = payload.get("tags") or ""
+    if isinstance(tags, str):
+        tag_list = [part.strip() for part in tags.split(",") if part.strip()]
+    else:
+        tag_list = [str(part).strip() for part in tags if str(part).strip()]
     row = {
         "id": f"F{len(findings) + 1:03d}",
         "ts": _now(),
@@ -94,6 +101,8 @@ def add_finding(slug: str, payload: dict[str, Any]) -> dict[str, Any]:
         "impact": redact(str(payload.get("impact") or "")),
         "remediation": redact(str(payload.get("remediation") or "")),
         "retest": redact(str(payload.get("retest") or "")),
+        "tags": tag_list,
+        **scoring_fields(payload),
     }
     findings.append(row)
     _findings_path(slug).write_text(json.dumps(findings, indent=2), encoding="utf-8")
@@ -101,9 +110,21 @@ def add_finding(slug: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def parse_finding_arg(arg: str) -> dict[str, str]:
-    """Parse ``title|severity|evidence|impact|remediation|retest``."""
+    """Parse ``title|severity|evidence|impact|remediation|retest|tags|cvss_vector|cvss_score|aivss_vector|aivss_score``."""
     parts = [part.strip() for part in arg.split("|")]
-    keys = ["title", "severity", "evidence", "impact", "remediation", "retest"]
+    keys = [
+        "title",
+        "severity",
+        "evidence",
+        "impact",
+        "remediation",
+        "retest",
+        "tags",
+        "cvss_vector",
+        "cvss_score",
+        "aivss_vector",
+        "aivss_score",
+    ]
     payload = {key: "" for key in keys}
     for key, value in zip(keys, parts):
         payload[key] = value
@@ -239,8 +260,13 @@ def export_report(slug: str | None = None, out_dir: Path | None = None) -> Path:
     sections: list[str] = []
     for name in slugs:
         done, total = progress_summary(name)
+        from shadowweave.core.methodology.env_tags import tags_for
+
         sections.append(f"## {name}\n")
         sections.append(f"Goals: {done}/{total}\n")
+        method_tags = tags_for(name)
+        if method_tags:
+            sections.append("Methodology: " + ", ".join(method_tags) + "\n")
         for goal in goals_for(name):
             mark = "x" if is_complete(goal.goal_id) else " "
             sections.append(f"- [{mark}] {goal.outcome}")
@@ -249,15 +275,27 @@ def export_report(slug: str | None = None, out_dir: Path | None = None) -> Path:
             sections.append("\n### Notes\n")
             sections.extend(f"- {row.get('ts')}: {row.get('text')}" for row in notes)
         for item in load_findings(name):
+            score_bits = []
+            if item.get("cvss_vector") or item.get("cvss_score"):
+                score_bits.append(
+                    f"CVSS v4 {item.get('cvss_score') or ''} {item.get('cvss_vector') or ''}".strip()
+                )
+            if item.get("aivss_vector") or item.get("aivss_score"):
+                score_bits.append(
+                    f"AIVSS {item.get('aivss_score') or ''} {item.get('aivss_vector') or ''}".strip()
+                )
             finding = Finding(
                 title=item.get("title") or "Untitled",
                 severity=item.get("severity") or "info",
                 category=name,
                 summary=item.get("impact") or "",
                 observation=item.get("evidence") or "",
-                impact=item.get("impact") or "",
+                impact=" ".join(
+                    part for part in [item.get("impact") or "", *score_bits] if part
+                ),
                 recommendation=item.get("remediation") or "",
                 evidence=[item.get("retest") or ""] if item.get("retest") else [],
+                tags=list(item.get("tags") or []),
             )
             findings.append(finding)
             sections.append("\n" + render_finding(finding))

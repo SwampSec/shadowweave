@@ -242,7 +242,10 @@ def _session_command(
         return f"Wrote {path}"
     if name == "finding":
         if not arg:
-            return "Usage: /finding title|severity|evidence|impact|remediation|retest"
+            return (
+                "Usage: /finding title|severity|evidence|impact|remediation|retest"
+                "|tags|cvss_vector|cvss_score|aivss_vector|aivss_score"
+            )
         row = add_finding(slug, parse_finding_arg(arg))
         return f"Saved {row['id']}: {row['title']}"
     if name == "findings":

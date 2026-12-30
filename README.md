@@ -152,6 +152,45 @@ shadowweave report engagement "Lab 1" --operator you --include owasp-llm-top10 -
 shadowweave report finding "Retrieval returned a restricted marker" --severity high --category llm08 --out vault
 ```
 
+The 2025 OWASP LLM checklist stays on slug `owasp-llm-top10`, so saved state
+files keep working. Additional manual review checklists:
+
+| Slug | Source | Version |
+| --- | --- | --- |
+| `owasp-llm-top10-2026` | [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/download/56857/) | 2026 |
+| `owasp-agentic-top10-2026` | [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/download/52117/) | 2026 |
+| `owasp-mcp-top10` | [OWASP MCP Top 10](https://owasp.org/projects/mcp-top-10) | MCP01:2025–MCP10:2025 beta |
+| `mitre-atlas-2026-12` | [MITRE ATLAS data](https://github.com/mitre-atlas/atlas-data) | v2026.12 |
+| `owasp-ai-testing-guide-v1` | [OWASP AI Testing Guide](https://github.com/OWASP/www-project-ai-testing-guide) | v1 |
+
+```bash
+shadowweave checklist init owasp-llm-top10-2026 --state llm-2026.json
+shadowweave checklist init owasp-agentic-top10-2026 --state agentic-2026.json
+shadowweave checklist init owasp-mcp-top10 --state mcp-top10.json
+shadowweave checklist init mitre-atlas-2026-12 --state atlas-2026-12.json
+shadowweave checklist init owasp-ai-testing-guide-v1 --state aitg-v1.json
+```
+
+Checklist text is original review guidance. OWASP LLM 2026, Agentic 2026, and
+the AI Testing Guide are CC BY-SA 4.0. The MCP Top 10 page states CC BY-NC-SA 4.0.
+MITRE ATLAS data is Apache-2.0, Copyright 2021-2026 MITRE. The ATLAS checklist
+is a lab-relevant subset organized by tactic, with related mitigations listed
+as reference items.
+
+Findings may optionally record methodology tags and scores the operator copied
+from the official calculators. ShadowWeave does not compute CVSS or AIVSS scores.
+
+```text
+/finding title|severity|evidence|impact|remediation|retest|LLM02:2026,AML.T0024|CVSS:4.0/...|7.1|AIVSS:...|6.4
+```
+
+- CVSS v4.0 calculator: https://www.first.org/cvss/calculator/4-0
+- AIVSS v1.0 calculator: https://aivss.owasp.org/calculator/
+- AIVSS project: https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system (spec CC BY-SA 4.0)
+
+`shadowweave env info <slug>` shows the OWASP and ATLAS identifiers for that
+environment, and practice reports include those identifiers plus any finding tags.
+
 Generated `.md` files use YAML frontmatter, tags, wikilinks, and callouts, so
 they drop straight into an Obsidian vault.
 

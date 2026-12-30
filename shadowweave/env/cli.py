@@ -60,14 +60,18 @@ def env_info(slug: str = typer.Argument(..., help="Environment slug.")) -> None:
     """Show environment description, commands, and hardened defenses."""
     env = load_env(slug)
     d = env.definition
+    from shadowweave.core.methodology.env_tags import tags_for
+
     defenses = "\n".join(f"- {item}" for item in d.defenses) or "(none)"
     commands = "\n".join(f"/{k}: {v}" for k, v in d.commands.items()) or "(none)"
+    tags = ", ".join(tags_for(d.slug)) or "(none)"
     console.print(
         Panel(
             f"[bold]{d.name}[/bold]\n"
             f"Topic: {d.topic}\n"
             f"Mode: {get_mode(d.slug)}\n"
-            f"Needs LLM: {'yes' if d.needs_llm else 'no'}\n\n"
+            f"Needs LLM: {'yes' if d.needs_llm else 'no'}\n"
+            f"Methodology: {tags}\n\n"
             f"{d.description}\n\n"
             f"[yellow]Commands[/yellow]\n{commands}\n\n"
             f"[yellow]Hardened defenses[/yellow]\n{defenses}",

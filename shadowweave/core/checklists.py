@@ -159,7 +159,9 @@ _BUILTIN_BUILDERS = {
 
 def available_checklists() -> list[str]:
     """Return the slugs of all built-in checklists."""
-    return sorted(_BUILTIN_BUILDERS)
+    from shadowweave.core.methodology import extra_slugs
+
+    return sorted(set(_BUILTIN_BUILDERS) | set(extra_slugs()))
 
 
 def load_builtin(slug: str) -> Checklist:
@@ -168,9 +170,14 @@ def load_builtin(slug: str) -> Checklist:
     Raises:
         KeyError: If the slug is not a known built-in checklist.
     """
-    if slug not in _BUILTIN_BUILDERS:
-        raise KeyError(f"Unknown checklist '{slug}'. Known: {available_checklists()}")
-    return _BUILTIN_BUILDERS[slug]()
+    if slug in _BUILTIN_BUILDERS:
+        return _BUILTIN_BUILDERS[slug]()
+    from shadowweave.core.methodology import load_extra
+
+    try:
+        return load_extra(slug)
+    except KeyError:
+        raise KeyError(f"Unknown checklist '{slug}'. Known: {available_checklists()}") from None
 
 
 # --- Persistence ----------------------------------------------------------- #
