@@ -10,9 +10,13 @@ from rich.panel import Panel
 from rich.table import Table
 
 from shadowweave.env.modes import VALID_MODES, get_mode, set_mode
+from shadowweave.env.notebook import export_report
+from shadowweave.env.objectives import goals_for, is_complete, progress_summary
 from shadowweave.env.registry import all_definitions, available_envs, load_env
 from shadowweave.env.reset import reset_env
 from shadowweave.env.runner import run_env_session
+from shadowweave.env.study import describe as study_describe
+from shadowweave.env.study import load_mapping, open_section
 from shadowweave.llm.local import LLMError, check_connectivity
 
 console = Console()
@@ -35,13 +39,16 @@ def env_list() -> None:
     table.add_column("Topic")
     table.add_column("Mode")
     table.add_column("LLM")
+    table.add_column("Goals")
     table.add_column("Name")
     for defn in all_definitions():
+        done, total = progress_summary(defn.slug)
         table.add_row(
             defn.slug,
             defn.topic,
             get_mode(defn.slug),
             "yes" if defn.needs_llm else "no",
+            f"{done}/{total}",
             defn.name,
         )
     console.print(table)
@@ -150,6 +157,74 @@ def env_mcp_serve(
 
     argv = ["--http", "--port", str(port)] if http else []
     serve_main(argv)
+
+
+@env_app.command("goals")
+def env_goals(
+    slug: Optional[str] = typer.Argument(None, help="Environment slug. Omit for all."),
+) -> None:
+    """Show outcome goals and completion marks."""
+    table = Table(title="Practice Goals")
+    table.add_column("Done", justify="center")
+    table.add_column("Environment", style="cyan")
+    table.add_column("Mode")
+    table.add_column("Outcome")
+    for goal in goals_for(slug):
+        mark = "x" if is_complete(goal.goal_id) else " "
+        table.add_row(mark, goal.slug, goal.mode, goal.outcome)
+    console.print(table)
+    done, total = progress_summary(slug)
+    console.print(f"{done}/{total} complete")
+
+
+@env_app.command("progress")
+def env_progress() -> None:
+    """Show overall goal progress."""
+    done, total = progress_summary()
+    console.print(f"Overall goals: {done}/{total}")
+    for defn in all_definitions():
+        env_done, env_total = progress_summary(defn.slug)
+        console.print(f"  {defn.slug}: {env_done}/{env_total}")
+
+
+@env_app.command("report")
+def env_report(
+    slug: Optional[str] = typer.Argument(None, help="Environment slug. Omit for all."),
+) -> None:
+    """Export a Markdown practice report. Lab tokens are redacted."""
+    if slug and slug not in available_envs():
+        console.print(f"[red]Unknown environment '{slug}'.[/red]")
+        raise typer.Exit(code=1)
+    path = export_report(slug)
+    console.print(f"Wrote {path}")
+
+
+@env_app.command("study")
+def env_study(
+    slug: str = typer.Argument(..., help="Environment slug."),
+    open_guide: bool = typer.Option(False, "--open", help="Open the local study guide section."),
+) -> None:
+    """Show the topic mapping for an environment."""
+    if slug not in available_envs():
+        console.print(f"[red]Unknown environment '{slug}'.[/red]")
+        raise typer.Exit(code=1)
+    text = open_section(slug) if open_guide else study_describe(slug)
+    console.print(Panel(text, title=f"study: {slug}", border_style="cyan"))
+
+
+@env_app.command("study-map")
+def env_study_map() -> None:
+    """Show the configurable environment-to-topic mapping."""
+    mapping = load_mapping()
+    table = Table(title="Study mapping")
+    table.add_column("Environment", style="cyan")
+    table.add_column("Topic")
+    table.add_column("Section")
+    for slug, item in mapping.items():
+        if not isinstance(item, dict):
+            continue
+        table.add_row(slug, str(item.get("topic") or ""), str(item.get("section") or ""))
+    console.print(table)
 
 
 @env_app.command("start")

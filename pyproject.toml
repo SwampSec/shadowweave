@@ -27,4 +27,4 @@ where = ["."]
 include = ["shadowweave*"]
 
 [tool.setuptools.package-data]
-"shadowweave.data" = ["synthetic/**/*"]
+"shadowweave.data" = ["synthetic/**/*", "study_map.json"]

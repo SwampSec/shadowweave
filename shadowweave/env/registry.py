@@ -11,6 +11,7 @@ from shadowweave.env.inventory_env import InventoryEnv
 from shadowweave.env.mcp_env import McpEnv
 from shadowweave.env.rag_env import RagEnv
 from shadowweave.env.supply_env import SupplyChainEnv
+from shadowweave.env.threat_env import ThreatEnv
 
 _ENV_TYPES: list[type[PracticeEnv]] = [
     RagEnv,
@@ -21,6 +22,7 @@ _ENV_TYPES: list[type[PracticeEnv]] = [
     SupplyChainEnv,
     DeployEnv,
     CapstoneEnv,
+    ThreatEnv,
 ]
 
 

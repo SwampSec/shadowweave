@@ -452,6 +452,7 @@ class InteractiveEnvSmokeTests(EnvTestCase):
             "supply",
             "deploy",
             "capstone",
+            "threat",
         ):
             self.assertIn(slug, slugs)
             load_env(slug)

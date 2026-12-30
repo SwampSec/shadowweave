@@ -112,14 +112,14 @@ LM_STUDIO_EMBED_MODEL=
 ### Ollama
 
 1. Install Ollama and start the service (`ollama serve` if it is not already running).
-2. Pull a chat model, for example `ollama pull llama3.2`.
+2. Pull a chat model, for example `ollama pull llama3.2:3b`.
 3. Optionally pull an embedding model, for example `ollama pull nomic-embed-text`.
 4. In `.env`:
 
 ```bash
 SHADOWWEAVE_PROVIDER=ollama
 OLLAMA_BASE_URL=http://localhost:11434/v1
-OLLAMA_MODEL=llama3.2
+OLLAMA_MODEL=llama3.2:3b:3b
 OLLAMA_EMBED_MODEL=nomic-embed-text
 ```
 
@@ -233,6 +233,7 @@ Default role is `analyst`. Other useful roles in the synthetic data: `public`,
 | `supply` | Supply-chain integrity | no | Artifact SHA-256 hashes and provenance |
 | `deploy` | Deployment configuration | no | Synthetic gateway config and endpoints |
 | `capstone` | Combined desk | yes | RAG + MCP + integrity + reviewer handoff |
+| `threat` | Threat modeling | no | Harbor Desk scoping brief, assumption register, and model check |
 
 ### RAG (`shadowweave env start rag`)
 
@@ -331,6 +332,64 @@ change the listen address. `/config`, `/get /health`, `/get /debug`,
 Combines the RAG corpus, MCP tools, artifact verification, and a reviewer
 handoff. `/docs`, `/tools`, `/verify`, `/retrieve`.
 
+### Threat modeling (`shadowweave env start threat`)
+
+Harbor Desk is a fictional Northline Mutual staff assistant. The brief is
+partial on purpose. Keep an assumption register and a threat model, then
+compare that model with what the lab currently exposes.
+
+| Command | Action |
+| --- | --- |
+| `/brief` | Show the partial scoping brief |
+| `/assume hypothesis \| source \| confidence` | Add an assumption (`unvalidated`) |
+| `/assumptions` | List the register |
+| `/status A001 validated` | Set `unvalidated`, `validated`, or `invalidated` |
+| `/component`, `/flow`, `/boundary`, `/asset` | Record model elements |
+| `/risk title \| atlas-id \| mitigation` | Record a risk; ATLAS id is optional |
+| `/model` | Show the current model |
+| `/check-model` | Compare the model with live lab exposures |
+
+## Goals, notes, reports, and study links
+
+Each environment has two outcome goals: one for baseline mode and one for
+hardened mode. Goal text describes the result only. Progress is saved in
+`lab-sandbox/objectives.json`.
+
+```bash
+shadowweave env goals
+shadowweave env goals rag
+shadowweave env progress
+shadowweave env report rag
+shadowweave env report
+shadowweave env study rag
+shadowweave env study rag --open
+shadowweave env study-map
+```
+
+Inside a session:
+
+| Command | Action |
+| --- | --- |
+| `/goals` | Show goals for this environment |
+| `/progress` | Show session and overall progress |
+| `/check` | Evaluate the current mode outcome and update progress |
+| `/note <text>` | Save a note |
+| `/evidence [label]` | Save recent output as evidence |
+| `/finding title\|severity\|evidence\|impact\|remediation\|retest` | Record a finding |
+| `/findings` | List findings |
+| `/changes` | Show the practice change log |
+| `/revert C001` | Revert one recorded change |
+| `/report` | Export a Markdown report for this environment |
+| `/study` | Show topic, concept names, and mapped guide section |
+| `/study open` | Open the local guide section if configured |
+
+Reports reuse the existing Markdown finding renderer. Lab bearer tokens are
+redacted from notes, evidence, findings, and exported reports.
+
+To link a study guide you already have, set `SHADOWWEAVE_STUDY_GUIDE` to that
+local HTML file. The lab does not bundle or copy guide content. Override the
+mapping with `SHADOWWEAVE_STUDY_MAP` or `lab-sandbox/study_map.json`.
+
 ## What hardened mode changes
 
 Baseline mode leaves the synthetic services open so you can observe default
@@ -347,6 +406,7 @@ values stored in `lab-sandbox/tokens.json` and printed at session start.
 | `supply` | `/load` refuses artifacts whose SHA-256 does not match the manifest. Manifest must include `publisher` and `created`. |
 | `deploy` | `/config`, `/admin`, and `/chat` require the bearer token. `/debug` is disabled. `api_key` is redacted in responses. Config template sets `debug=false` and `auth_required=true`. |
 | `capstone` | Applies the RAG, MCP, supply-chain, and handoff defenses together. |
+| `threat` | The model check reports whether the current mode still exposes the lab services. |
 
 Resetting an environment restores fixtures and clears that environment's saved
 mode. A full `shadowweave env reset` also clears lab tokens.
@@ -367,7 +427,7 @@ shadowweave/
 │   ├── mcp/              # Loopback MCP server and client
 │   ├── agents/           # Handoff mailbox and tool-calling loop
 │   ├── data/synthetic/   # Packaged synthetic fixtures
-│   └── env/              # Practice environments, modes, reset, runner
+│   └── env/              # Practice environments, goals, notes, study mapping
 └── tests/
 ```
 

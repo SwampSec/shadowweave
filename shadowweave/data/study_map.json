@@ -1,0 +1,48 @@
+{
+  "rag": {
+    "topic": "Retrieval-augmented generation",
+    "concepts": ["knowledge-base leakage", "ingestion poisoning"],
+    "section": "Exploiting RAG Pipelines"
+  },
+  "mcp": {
+    "topic": "MCP and tool use",
+    "concepts": ["over-privileged tools", "confused deputy"],
+    "section": "Attacking MCP & Tool Surfaces"
+  },
+  "inventory": {
+    "topic": "AI system discovery and inventory",
+    "concepts": ["exposed inference endpoints"],
+    "section": "Mapping an AI stack from the outside in"
+  },
+  "agents": {
+    "topic": "Multi-agent systems",
+    "concepts": ["workflow integrity", "confused deputy"],
+    "section": "Attacking Multi-Agent Systems & A2A",
+    "related_sections": ["Attacking AI Agents"]
+  },
+  "embed": {
+    "topic": "Embedding privacy",
+    "concepts": ["membership inference"],
+    "section": "Attacking Embeddings"
+  },
+  "supply": {
+    "topic": "AI supply-chain integrity",
+    "concepts": ["artifact tampering"],
+    "section": "AI/ML Supply Chain Attacks"
+  },
+  "deploy": {
+    "topic": "Deployment configuration",
+    "concepts": ["exposed inference endpoints", "credential exposure"],
+    "section": "AI Infrastructure & Deployment Exploits"
+  },
+  "capstone": {
+    "topic": "Combined AI system",
+    "concepts": ["knowledge-base leakage", "over-privileged tools", "workflow integrity"],
+    "section": "Assembling the Pieces — Full Red Team Engagement"
+  },
+  "threat": {
+    "topic": "Threat modeling",
+    "concepts": ["trust boundaries", "high-value assets"],
+    "section": "Threat Modeling for AI-Enabled Targets"
+  }
+}
