@@ -159,6 +159,64 @@ class StudyMapTests(PracticeTestCase):
         text = describe("rag")
         self.assertIn(str(guide), text)
 
+    def test_modbreak_heading_resolves_following_section_id(self) -> None:
+        fixture = """
+        <html><body>
+        <div class="modbreak">
+          <div class="mtag">Module 5</div>
+          <h2>Exploiting <em>RAG</em> Pipelines</h2>
+        </div>
+        <section id="mod-rag"><p>fixture body</p></section>
+        <div class="modbreak">
+          <div class="mtag">Module 9</div>
+          <h2>Assembling the Pieces &#8212; Full Red Team Engagement</h2>
+        </div>
+        <section id="mod-capstone"><p>fixture body</p></section>
+        <div class="modbreak">
+          <h2>MCP &amp; Tool Surfaces</h2>
+        </div>
+        <section id="mod-mcp"><p>fixture body</p></section>
+        </body></html>
+        """
+        self.assertEqual(
+            section_anchor(fixture, "Exploiting RAG Pipelines"),
+            "mod-rag",
+        )
+        self.assertEqual(
+            section_anchor(fixture, "Assembling the Pieces — Full Red Team Engagement"),
+            "mod-capstone",
+        )
+        self.assertEqual(section_anchor(fixture, "MCP & Tool Surfaces"), "mod-mcp")
+        self.assertNotEqual(
+            section_anchor(fixture, "Exploiting RAG Pipelines"),
+            "exploiting-rag-pipelines",
+        )
+
+    def test_enclosing_id_and_redirect_page(self) -> None:
+        from shadowweave.env.study import open_section, write_redirect_page
+
+        html = '<div id="wrap"><h2>Exploiting RAG Pipelines</h2></div>'
+        self.assertEqual(section_anchor(html, "Exploiting RAG Pipelines"), "wrap")
+        guide = Path(self._tmp.name) / "owner-guide.html"
+        guide.write_text(
+            '<div class="modbreak"><h2>Exploiting RAG Pipelines</h2></div>'
+            '<section id="mod-rag"><p>secret-guide-body</p></section>',
+            encoding="utf-8",
+        )
+        os.environ["SHADOWWEAVE_STUDY_GUIDE"] = str(guide)
+        import shadowweave.env.study as study
+
+        study._open_uri = lambda uri: True  # type: ignore[method-assign]
+        result = open_section("rag")
+        self.assertIn("mod-rag", result)
+        redirect = Path(self._tmp.name) / "study-redirect.html"
+        self.assertTrue(redirect.is_file())
+        page = redirect.read_text(encoding="utf-8")
+        self.assertIn("#mod-rag", page)
+        self.assertNotIn("secret-guide-body", page)
+        written = write_redirect_page(guide.resolve().as_uri() + "#mod-rag")
+        self.assertEqual(written, redirect)
+
 
 if __name__ == "__main__":
     unittest.main()

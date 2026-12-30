@@ -389,6 +389,10 @@ redacted from notes, evidence, findings, and exported reports.
 To link a study guide you already have, set `SHADOWWEAVE_STUDY_GUIDE` to that
 local HTML file. The lab does not bundle or copy guide content. Override the
 mapping with `SHADOWWEAVE_STUDY_MAP` or `lab-sandbox/study_map.json`.
+Section lookup matches decoded heading text and uses a real element id: the
+heading id, an enclosing id, or the nearest following id. Opening a section
+writes `lab-sandbox/study-redirect.html`, which then navigates to that anchor
+so macOS and Windows file URLs keep the fragment.
 
 ## What hardened mode changes
 
