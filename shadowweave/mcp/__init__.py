@@ -1,1 +1,2 @@
-"""Local MCP server and client for synthetic lab tools."""
+# shadowweave/mcp/__init__.py
+"""Placeholder package for MCP-review scaffolding (added later)."""

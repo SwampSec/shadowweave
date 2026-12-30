@@ -13,7 +13,7 @@ from shadowweave.env.modes import VALID_MODES, get_mode, set_mode
 from shadowweave.env.registry import all_definitions, available_envs, load_env
 from shadowweave.env.reset import reset_env
 from shadowweave.env.runner import run_env_session
-from shadowweave.llm.client import LLMError, check_connectivity
+from shadowweave.llm.local import LLMError, check_connectivity
 
 console = Console()
 env_app = typer.Typer(
@@ -97,7 +97,8 @@ def env_doctor(
     except Exception as exc:
         console.print(
             "[yellow]Embeddings probe failed.[/yellow] "
-            "RAG will fall back to local hash embeddings until an embedding model is loaded.\n"
+            "WARNING: retrieval is not semantic until an embedding model is loaded. "
+            "RAG will fall back to local hash embeddings.\n"
             f"{exc}"
         )
 
@@ -137,6 +138,18 @@ def env_reset(
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(code=1)
     console.print("Reset: " + ", ".join(names))
+
+
+@env_app.command("mcp-serve")
+def env_mcp_serve(
+    http: bool = typer.Option(False, "--http", help="Serve Streamable HTTP on loopback."),
+    port: int = typer.Option(18765, "--port", help="HTTP port (loopback only)."),
+) -> None:
+    """Run the lab MCP server for Inspector, LM Studio, or other standard clients."""
+    from shadowweave.mcp.serve import main as serve_main
+
+    argv = ["--http", "--port", str(port)] if http else []
+    serve_main(argv)
 
 
 @env_app.command("start")
@@ -179,7 +192,8 @@ def env_start(
         else:
             console.print(
                 f"[dim]No local LLM detected ({message}). "
-                "This environment can run without chat; embeddings use the hash fallback.[/dim]"
+                "This environment can run without chat. "
+                "WARNING: retrieval is not semantic; embeddings use the hash fallback.[/dim]"
             )
             client = None
 

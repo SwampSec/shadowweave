@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from shadowweave.llm.client import LocalLLMClient
+from shadowweave.llm.local import LocalLLMClient
 
 
 @dataclass

@@ -7,10 +7,16 @@ import math
 import re
 from typing import Protocol
 
-from shadowweave.llm.client import LLMError, LocalLLMClient
+from shadowweave.llm.local import LLMError, LocalLLMClient
 
 TOKEN_RE = re.compile(r"[a-z0-9]+")
 HASH_DIM = 64
+HASH_FALLBACK_WARNING = (
+    "WARNING: retrieval is not semantic. The lab is using local hash embeddings "
+    "because a live embedding model was unavailable. Load an embedding model in "
+    "LM Studio or Ollama and set SHADOWWEAVE_EMBED_MODEL (or OLLAMA_EMBED_MODEL / "
+    "LM_STUDIO_EMBED_MODEL)."
+)
 
 
 class Embedder(Protocol):

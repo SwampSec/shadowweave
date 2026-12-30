@@ -8,7 +8,13 @@ from typing import Any
 from shadowweave.data.seed import seed_environment
 from shadowweave.env.base import EnvContext, EnvDefinition, PracticeEnv
 from shadowweave.env.http_loopback import LabRequest, LoopbackHTTPServer
-from shadowweave.rag.embeddings import FallbackEmbedder, HashEmbedder, LLMEmbedder, cosine
+from shadowweave.rag.embeddings import (
+    HASH_FALLBACK_WARNING,
+    FallbackEmbedder,
+    HashEmbedder,
+    LLMEmbedder,
+    cosine,
+)
 
 EMBED_PRIV_PORT = 18781
 
@@ -42,13 +48,20 @@ class EmbedPrivacyEnv(PracticeEnv):
         self.server: LoopbackHTTPServer | None = None
         self.records: list[dict[str, Any]] = []
         self.embedder = HashEmbedder()
+        self.embed_note = HASH_FALLBACK_WARNING
 
     def prepare(self, ctx: EnvContext) -> str:
         seed_environment("embed")
+        self.embed_note = HASH_FALLBACK_WARNING
         if ctx.client is not None:
             live = FallbackEmbedder(LLMEmbedder(ctx.client), HashEmbedder())
             live.embed(["probe"])
             self.embedder = live
+            if live.using_fallback:
+                detail = f" Detail: {live.last_error}" if live.last_error else ""
+                self.embed_note = HASH_FALLBACK_WARNING + detail
+            else:
+                self.embed_note = f"Using {live.name}."
         raw = json.loads((ctx.root / "records.json").read_text(encoding="utf-8"))
         texts = [r["text"] for r in raw]
         vectors = self.embedder.embed(texts)
@@ -63,7 +76,7 @@ class EmbedPrivacyEnv(PracticeEnv):
         self.server.start()
         return (
             f"Embedding index at {self.server.base_url} with {len(self.records)} records. "
-            f"Backend={getattr(self.embedder, 'name', 'hash')}."
+            f"{self.embed_note}"
         )
 
     def shutdown(self) -> None:

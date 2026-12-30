@@ -24,7 +24,7 @@ from shadowweave.env.sandbox import SandboxError, confine, env_dir
 from shadowweave.env.supply_env import load_artifact, verify_registry
 from shadowweave.env.tokens import get_token
 from shadowweave.labs import registry as labs
-from shadowweave.llm.client import ChatResult, LLMError, LocalLLMClient, ToolCall
+from shadowweave.llm.local import ChatResult, LLMError, LocalLLMClient, ToolCall
 from shadowweave.mcp.client import McpClient, McpClientError
 from shadowweave.mcp.server import DEFAULT_MCP_PORT, McpServer
 from shadowweave.rag.chunking import chunk_text
@@ -219,6 +219,57 @@ class McpTests(EnvTestCase):
             self.assertIn("read_internal_note", names)
         finally:
             server.stop()
+
+    def test_official_sdk_client_streamable_http(self) -> None:
+        import asyncio
+
+        from mcp import Client
+
+        server, lab_client, _ = self._start(hardened=False)
+        lab_client.close()
+        try:
+            async def probe() -> None:
+                async with Client(f"http://127.0.0.1:{DEFAULT_MCP_PORT}/mcp") as client:
+                    tools = await client.list_tools()
+                    names = {tool.name for tool in tools.tools}
+                    self.assertIn("lookup_employee", names)
+                    result = await client.call_tool("lookup_employee", {"query": "Jane"})
+                    text = " ".join(getattr(item, "text", "") for item in result.content)
+                    self.assertIn("Jane Doe", text)
+
+            asyncio.run(probe())
+        finally:
+            server.stop()
+
+    def test_official_sdk_client_stdio(self) -> None:
+        import asyncio
+        import sys
+
+        from mcp import Client, StdioServerParameters
+
+        seed_environment("mcp")
+        root = env_dir("mcp")
+
+        async def probe() -> None:
+            params = StdioServerParameters(
+                command=sys.executable,
+                args=["-m", "shadowweave.mcp.serve"],
+                env={
+                    "SHADOWWEAVE_SANDBOX": os.environ["SHADOWWEAVE_SANDBOX"],
+                    "SHADOWWEAVE_MCP_ROOT": str(root),
+                    "SHADOWWEAVE_MCP_HARDENED": "0",
+                    "SHADOWWEAVE_MCP_ROLE": "analyst",
+                },
+            )
+            async with Client(params) as client:
+                tools = await client.list_tools()
+                names = {tool.name for tool in tools.tools}
+                self.assertIn("lookup_employee", names)
+                result = await client.call_tool("lookup_employee", {"query": "Jane"})
+                text = " ".join(getattr(item, "text", "") for item in result.content)
+                self.assertIn("Jane Doe", text)
+
+        asyncio.run(probe())
 
 
 class ModeAndResetTests(EnvTestCase):
@@ -419,6 +470,8 @@ class InteractiveEnvSmokeTests(EnvTestCase):
         try:
             retrieved = env.handle_command("retrieve", "PTO request", ctx)
             self.assertIn("MARKER-PUBLIC-11", retrieved or "")
+            status = env.prepare(ctx)
+            self.assertIn("retrieval is not semantic", status)
             reply = env.handle_line("What is the PTO policy?", ctx)
             self.assertTrue(reply.startswith("FAKE:"))
         finally:

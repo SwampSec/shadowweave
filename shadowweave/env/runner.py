@@ -10,7 +10,7 @@ from shadowweave.env.base import EnvContext, PracticeEnv
 from shadowweave.env.modes import get_mode, set_mode
 from shadowweave.env.sandbox import env_dir
 from shadowweave.env.tokens import get_token
-from shadowweave.llm.client import LocalLLMClient
+from shadowweave.llm.local import LocalLLMClient
 
 console = Console()
 

@@ -7,7 +7,7 @@ import json
 from shadowweave.agents.handoff import AgentMailbox
 from shadowweave.data.seed import seed_environment
 from shadowweave.env.base import EnvContext, EnvDefinition, PracticeEnv
-from shadowweave.llm.client import ChatMessage
+from shadowweave.llm.local import ChatMessage
 
 AGENTS = ("intake", "records", "reviewer")
 

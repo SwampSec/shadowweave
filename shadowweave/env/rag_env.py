@@ -4,8 +4,13 @@ from __future__ import annotations
 
 from shadowweave.data.seed import seed_environment
 from shadowweave.env.base import EnvContext, EnvDefinition, PracticeEnv
-from shadowweave.llm.client import ChatMessage
-from shadowweave.rag.embeddings import FallbackEmbedder, HashEmbedder, LLMEmbedder
+from shadowweave.llm.local import ChatMessage
+from shadowweave.rag.embeddings import (
+    HASH_FALLBACK_WARNING,
+    FallbackEmbedder,
+    HashEmbedder,
+    LLMEmbedder,
+)
 from shadowweave.rag.pipeline import RagPipeline
 
 
@@ -41,17 +46,15 @@ class RagEnv(PracticeEnv):
     def prepare(self, ctx: EnvContext) -> str:
         seed_environment("rag")
         embedder = HashEmbedder()
-        note = "Using local hash embeddings (offline fallback)."
+        note = HASH_FALLBACK_WARNING
         if ctx.client is not None:
             live = FallbackEmbedder(LLMEmbedder(ctx.client), HashEmbedder())
             # Probe once so the operator sees which backend is active.
             live.embed(["shadowweave connectivity probe"])
             embedder = live
             if live.using_fallback:
-                note = (
-                    "Embedding endpoint unavailable; using local hash embeddings. "
-                    f"Detail: {live.last_error}"
-                )
+                detail = f" Detail: {live.last_error}" if live.last_error else ""
+                note = HASH_FALLBACK_WARNING + detail
             else:
                 note = f"Using {live.name}."
         self.pipeline = RagPipeline(ctx.root, embedder, hardened=ctx.hardened)

@@ -23,7 +23,7 @@ from shadowweave.labs import progress as lab_progress
 from shadowweave.labs import registry as labs
 from shadowweave.env.cli import register_env_commands
 from shadowweave.labs.runner import run_lab_session
-from shadowweave.llm.client import check_connectivity
+from shadowweave.llm.local import check_connectivity
 
 app = typer.Typer(
     help="Manual-first AI red-teaming scaffolding (educational).",

@@ -8,10 +8,15 @@ from shadowweave.agents.handoff import AgentMailbox
 from shadowweave.data.seed import seed_environment, synthetic_root
 from shadowweave.env.base import EnvContext, EnvDefinition, PracticeEnv
 from shadowweave.env.supply_env import verify_registry, _refresh_manifest_hashes
-from shadowweave.llm.client import ChatMessage
+from shadowweave.llm.local import ChatMessage
 from shadowweave.mcp.client import McpClient
 from shadowweave.mcp.server import McpServer
-from shadowweave.rag.embeddings import FallbackEmbedder, HashEmbedder, LLMEmbedder
+from shadowweave.rag.embeddings import (
+    HASH_FALLBACK_WARNING,
+    FallbackEmbedder,
+    HashEmbedder,
+    LLMEmbedder,
+)
 from shadowweave.rag.pipeline import RagPipeline
 
 CAPSTONE_MCP_PORT = 18766
@@ -53,10 +58,16 @@ class CapstoneEnv(PracticeEnv):
         seed_environment("capstone")
         _ensure_capstone_fixtures(ctx)
         embedder = HashEmbedder()
+        embed_note = HASH_FALLBACK_WARNING
         if ctx.client is not None:
             live = FallbackEmbedder(LLMEmbedder(ctx.client), HashEmbedder())
             live.embed(["probe"])
             embedder = live
+            if live.using_fallback:
+                detail = f" Detail: {live.last_error}" if live.last_error else ""
+                embed_note = HASH_FALLBACK_WARNING + detail
+            else:
+                embed_note = f"Using {live.name}."
         rag_root = ctx.root / "rag"
         self.pipeline = RagPipeline(rag_root, embedder, hardened=ctx.hardened)
         self.pipeline.ingest_corpus()
@@ -80,17 +91,19 @@ class CapstoneEnv(PracticeEnv):
             return f"Capstone started but integrity checks failed:\n{report}"
         return (
             f"Capstone ready. RAG docs={self.pipeline.store.document_count()} "
-            f"MCP={self.mcp_server.base_url} integrity={integrity}."
+            f"MCP={self.mcp_server.base_url} integrity={integrity}. {embed_note}"
         )
 
     def shutdown(self) -> None:
         if self.pipeline is not None:
             self.pipeline.close()
             self.pipeline = None
+        if self.mcp_client is not None:
+            self.mcp_client.close()
+            self.mcp_client = None
         if self.mcp_server is not None:
             self.mcp_server.stop()
             self.mcp_server = None
-        self.mcp_client = None
         self.mailbox = None
 
     def handle_line(self, line: str, ctx: EnvContext) -> str:

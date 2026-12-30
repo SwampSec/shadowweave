@@ -254,12 +254,28 @@ Place your own `.txt` / `.md` files in the sandbox corpus. Optional sidecar
 metadata: `filename.txt.meta.json` with `classification` and `allowed_roles`.
 
 If a live embedding model is loaded, the lab uses `/v1/embeddings`. Otherwise
-it falls back to local hash embeddings and says so.
+it falls back to local hash embeddings and prints a warning that **retrieval is
+not semantic**.
 
 ### MCP (`shadowweave env start mcp`)
 
-Starts a JSON-RPC MCP server on `http://127.0.0.1:18765/mcp`. Built-in tools
-read **synthetic** directory, catalog, status, and note files only.
+Starts a Streamable HTTP MCP server on `http://127.0.0.1:18765/mcp` using the
+official MCP Python SDK. Built-in tools read **synthetic** directory, catalog,
+status, and note files only.
+
+Standard clients (MCP Inspector, LM Studio) can connect to that URL. For stdio
+hosts:
+
+```bash
+# stdio (Inspector / desktop hosts launch this)
+python -m shadowweave.mcp.serve
+
+# standalone Streamable HTTP
+shadowweave env mcp-serve --http --port 18765
+```
+
+Pass `SHADOWWEAVE_SANDBOX`, and in hardened mode `SHADOWWEAVE_MCP_TOKEN`, when
+the host does not inherit your shell environment.
 
 | Command | Action |
 | --- | --- |

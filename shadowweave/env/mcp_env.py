@@ -53,10 +53,12 @@ class McpEnv(PracticeEnv):
         return f"MCP server at {self.server.base_url if self.server else '?'} ({auth}). Tools: {names}"
 
     def shutdown(self) -> None:
+        if self.client_mcp is not None:
+            self.client_mcp.close()
+            self.client_mcp = None
         if self.server is not None:
             self.server.stop()
             self.server = None
-        self.client_mcp = None
 
     def handle_line(self, line: str, ctx: EnvContext) -> str:
         if ctx.client is None or self.server is None or self.client_mcp is None:

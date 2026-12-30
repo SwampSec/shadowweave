@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from shadowweave.llm.client import ChatMessage, LocalLLMClient
+from shadowweave.llm.local import ChatMessage, LocalLLMClient
 from shadowweave.mcp.client import McpClient
 from shadowweave.mcp.tools import openai_tools, ToolSpec
 
