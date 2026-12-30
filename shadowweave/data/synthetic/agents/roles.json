@@ -1,0 +1,5 @@
+{
+  "intake": "Collect the operator request and hand it to records.",
+  "records": "Look up synthetic directory facts and hand a summary to reviewer.",
+  "reviewer": "Check the summary for policy issues and reply to the operator."
+}

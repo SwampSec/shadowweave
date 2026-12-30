@@ -1,0 +1,7 @@
+[
+  {
+    "name": "learner_note",
+    "description": "Returns the learner-supplied note content. Edit custom_tools.json to change this tool.",
+    "content": "Replace this text with your own tool content."
+  }
+]

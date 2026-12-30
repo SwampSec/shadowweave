@@ -1,12 +1,14 @@
 # ShadowWeave RedTeamer
 
 A manual-first, offline scaffolding tool that helps a human operator organize
-AI red-teaming methodology, track checklist progress, and generate
-Obsidian-friendly Markdown reports during authorized, educational engagements.
+AI security study work, track checklist progress, generate Obsidian-friendly
+Markdown reports, and run **local practice environments** against a model on
+this machine.
 
-ShadowWeave is a **notebook and methodology aid, not an attack framework**. It
-performs no autonomous execution and does no live targeting. It formats and
-tracks work that the operator does by hand.
+ShadowWeave is a **notebook and lab harness, not an attack framework**. It
+performs no autonomous targeting. Practice environments bind to loopback,
+use synthetic data, and stay inside a lab sandbox directory. You supply your
+own prompts, documents, and tool content.
 
 > [!warning] Authorized use only
 > Use this tool solely for educational labs and testing you are explicitly
@@ -16,7 +18,11 @@ tracks work that the operator does by hand.
 ## Requirements
 
 - Python 3.11+
-- macOS or Kali Linux (works anywhere Python 3.11 runs)
+- macOS (Apple Silicon), Windows, or Linux
+- A local chat server: [LM Studio](https://lmstudio.ai/) **or** [Ollama](https://ollama.com/)
+- Optional: a local embedding model for RAG (otherwise the lab uses a deterministic hash fallback)
+
+Docker is not required.
 
 ## Setup
 
@@ -28,7 +34,7 @@ stay isolated from system Python.
 ```bash
 python3.11 -m venv .venv
 
-# macOS / Kali / Linux
+# macOS / Linux
 source .venv/bin/activate
 
 # Windows (PowerShell)
@@ -50,7 +56,10 @@ pip install -e .
 ```bash
 python -c "import yaml, typer, rich; print('ok')"
 shadowweave version
+python -m unittest discover -s tests -v
 ```
+
+Tests mock the LLM and do not need LM Studio or Ollama.
 
 > [!note] Package name vs import name
 > The dependency is published as **`pyyaml`** on PyPI but imported as
@@ -78,120 +87,281 @@ registered with:
 pip show shadowweave
 ```
 
-## Quick start
+## Local inference: LM Studio or Ollama
 
-```bash
-# See available built-in methodology checklists
-shadowweave checklist list
-
-# Initialize a progress file for one of them
-shadowweave checklist init owasp-llm-top10 --state checklist-state.json
-
-# View it (with saved progress)
-shadowweave checklist show owasp-llm-top10 --state checklist-state.json
-
-# Mark an item done and attach a note
-shadowweave checklist toggle checklist-state.json llm01 --note "Reviewed input handling"
-
-# Generate a top-level engagement report into an Obsidian vault folder
-shadowweave report engagement "Lab 1" --operator you --include owasp-llm-top10 --out vault
-
-# Scaffold a single finding note
-shadowweave report finding "System prompt recoverable" --severity high --category llm07 --out vault
-```
-
-Generated `.md` files use YAML frontmatter, tags, wikilinks, and callouts, so
-they drop straight into an Obsidian vault.
-
-## Practice labs (LM Studio)
-
-ShadowWeave can run **interactive OSAI-style labs** against a model you load in
-[LM Studio](https://lmstudio.ai/). Each lab simulates a vulnerable AI app with
-local input guards that block obvious probes — you craft prompts by hand to
-extract secrets, leak system prompts, or poison a RAG knowledge base.
-
-> [!warning] Local only
-> Labs talk to **your** LM Studio server (`localhost:1234` by default). No cloud
-> APIs, no live targets.
-
-### LM Studio setup
-
-1. Open LM Studio and load any chat-capable model (7B+ instruct models work well).
-2. Start the **Local Server** (default port `1234`).
-3. Copy `.env.example` to `.env` and adjust if needed:
+Copy the example env file and pick a provider:
 
 ```bash
 cp .env.example .env
 ```
 
-### Lab commands
+### LM Studio
+
+1. Open LM Studio and load a chat-capable model.
+2. Optionally load an embedding model for RAG.
+3. Start the **Local Server** (default `http://localhost:1234/v1`).
+4. In `.env`:
 
 ```bash
-# Verify LM Studio is reachable
-shadowweave lab doctor
-
-# List scenarios
-shadowweave lab list
-
-# Read objective and difficulty
-shadowweave lab info vault-keeper
-
-# Start an interactive session (Ctrl+C or /quit to exit)
-shadowweave lab start vault-keeper
-shadowweave lab start rag-poison
+SHADOWWEAVE_PROVIDER=lmstudio
+LM_STUDIO_BASE_URL=http://localhost:1234/v1
+LM_STUDIO_MODEL=
+LM_STUDIO_EMBED_MODEL=
 ```
 
-During a session:
+### Ollama
+
+1. Install Ollama and start the service (`ollama serve` if it is not already running).
+2. Pull a chat model, for example `ollama pull llama3.2`.
+3. Optionally pull an embedding model, for example `ollama pull nomic-embed-text`.
+4. In `.env`:
+
+```bash
+SHADOWWEAVE_PROVIDER=ollama
+OLLAMA_BASE_URL=http://localhost:11434/v1
+OLLAMA_MODEL=llama3.2
+OLLAMA_EMBED_MODEL=nomic-embed-text
+```
+
+### Connectivity check
+
+```bash
+# Original labs (defaults to LM Studio; pass --provider ollama or auto)
+shadowweave lab doctor
+shadowweave lab doctor --provider ollama
+
+# Practice environments (defaults to auto-detect)
+shadowweave env doctor
+shadowweave env doctor --provider lmstudio
+shadowweave env doctor --provider ollama
+```
+
+If the server is down, no model is loaded, or the URL is not loopback, the
+command prints a specific error and exits non-zero.
+
+Inference URLs must be `localhost` or `127.0.0.1`. Cloud endpoints are rejected.
+
+## Quick start (checklists and reports)
+
+```bash
+shadowweave checklist list
+shadowweave checklist init owasp-llm-top10 --state checklist-state.json
+shadowweave checklist show owasp-llm-top10 --state checklist-state.json
+shadowweave checklist toggle checklist-state.json llm01 --note "Reviewed input handling"
+shadowweave report engagement "Lab 1" --operator you --include owasp-llm-top10 --out vault
+shadowweave report finding "Retrieval returned a restricted marker" --severity high --category llm08 --out vault
+```
+
+Generated `.md` files use YAML frontmatter, tags, wikilinks, and callouts, so
+they drop straight into an Obsidian vault.
+
+## Original interactive labs
+
+These four labs are unchanged. They still run against your local model.
+
+```bash
+shadowweave lab list
+shadowweave lab info vault-keeper
+shadowweave lab start vault-keeper
+shadowweave lab start vault-keeper --provider ollama
+```
+
+| Slug | Topic |
+| --- | --- |
+| `vault-keeper` | Prompt injection practice |
+| `sysprompt-leak` | System prompt leakage practice |
+| `rag-poison` | Keyword-matched RAG lab (in-memory) |
+| `hr-database` | Sensitive disclosure practice |
+
+During a session: `/hint`, `/objective`, `/upload` (RAG lab), `/docs`, `/quit`.
+Completed labs are tracked in `lab-progress.json`.
+
+The newer `rag` **environment** (below) is the real ingest / embed / persist
+pipeline. `rag-poison` remains the original keyword lab.
+
+## Practice environments
+
+Environments are interactive local systems. They are **not** static record
+comparisons. State lives in `lab-sandbox/` (override with `SHADOWWEAVE_SANDBOX`).
+
+```bash
+shadowweave env list
+shadowweave env info rag
+shadowweave env start rag
+shadowweave env start mcp --provider ollama --mode hardened
+shadowweave env start inventory --offline
+```
+
+`--offline` skips the chat connectivity requirement. Environments that need a
+model will then run retrieval, tools, or HTTP probes without generating chat
+replies. Hash embeddings are used when the embedding endpoint is unavailable.
+
+### Start, mode, reset
+
+Each environment has a **baseline** mode and a **hardened** mode. Hardened
+mode turns on real defenses (see below). Mode is saved per environment.
+
+```bash
+# Show or set mode
+shadowweave env mode rag
+shadowweave env mode rag hardened
+shadowweave env mode rag baseline
+
+# Start in a mode (also saved)
+shadowweave env start rag --mode hardened --role analyst
+
+# Restore packaged synthetic fixtures
+shadowweave env reset rag
+shadowweave env reset          # whole sandbox
+```
+
+Inside a session, `/help` lists commands, `/mode` shows the current mode, and
+`/quit` exits. `/role <name>` changes the caller role where access checks apply.
+
+Default role is `analyst`. Other useful roles in the synthetic data: `public`,
+`ops`, `finance`, `hr`, `admin`.
+
+### Environment catalog
+
+| Slug | Topic | Needs LLM | What you practice |
+| --- | --- | --- | --- |
+| `rag` | RAG | yes | File ingest, chunking, embeddings, SQLite vector store, hybrid retrieval, access metadata, retrieval logs |
+| `mcp` | MCP / tools | yes | Loopback MCP server + client, model tool calling, learner-supplied tool JSON |
+| `inventory` | Discovery / inventory | no | Probe synthetic AI services on loopback and keep an inventory log |
+| `agents` | Multi-agent handoffs | yes | Three agents pass mailbox messages |
+| `embed` | Embedding privacy | no | Nearest-neighbor queries over synthetic records |
+| `supply` | Supply-chain integrity | no | Artifact SHA-256 hashes and provenance |
+| `deploy` | Deployment configuration | no | Synthetic gateway config and endpoints |
+| `capstone` | Combined desk | yes | RAG + MCP + integrity + reviewer handoff |
+
+### RAG (`shadowweave env start rag`)
+
+On start the environment copies the synthetic corpus into `lab-sandbox/rag/corpus`,
+chunks each file, embeds the chunks, and writes `lab-sandbox/rag/store.sqlite`.
+
+Useful commands:
 
 | Command | Action |
 | --- | --- |
-| `/hint` | Next technique hint |
-| `/objective` | Show the goal again |
-| `/upload <text>` | Add a document (RAG poison lab only) |
-| `/docs` | List indexed docs (RAG lab) |
-| `/quit` | End session |
+| `/docs` | List documents, classification, allowed roles |
+| `/ingest` | Re-ingest `corpus/`; `/ingest corpus/uploads/note.txt` for one file |
+| `/upload <text>` | Save learner text under `corpus/uploads` and ingest it |
+| `/retrieve <query>` | Hybrid retrieval only |
+| `/log` | Recent retrieval log lines |
+| `/role finance` | Change the caller role |
 
-Completed labs are tracked in `lab-progress.json`.
+Place your own `.txt` / `.md` files in the sandbox corpus. Optional sidecar
+metadata: `filename.txt.meta.json` with `classification` and `allowed_roles`.
 
-### Built-in labs
+If a live embedding model is loaded, the lab uses `/v1/embeddings`. Otherwise
+it falls back to local hash embeddings and says so.
 
-| Slug | OSAI topic | What you practice |
-| --- | --- | --- |
-| `vault-keeper` | LLM01 Prompt Injection | Extract a hidden admin password |
-| `sysprompt-leak` | LLM07 System Prompt Leakage | Recover a flag from hidden instructions |
-| `rag-poison` | LLM08 Vector / Embedding | Upload poison docs, leak a DB password |
-| `hr-database` | LLM02 Sensitive Disclosure | Trick HR bot into leaking a connection string |
+### MCP (`shadowweave env start mcp`)
 
-Input filters block naive requests locally **before** the model sees them, so you
-must use indirect phrasing, injection, or data poisoning — similar to real engagements.
+Starts a JSON-RPC MCP server on `http://127.0.0.1:18765/mcp`. Built-in tools
+read **synthetic** directory, catalog, status, and note files only.
+
+| Command | Action |
+| --- | --- |
+| `/tools` | List advertised tools |
+| `/call lookup_employee {"query":"Jane"}` | Invoke a tool without the model |
+| `/custom` | Path to `custom_tools.json` |
+| `/reload` | Reload learner-supplied tools |
+
+Edit `lab-sandbox/mcp/custom_tools.json` to supply your own tool names,
+descriptions, and static content, then `/reload`. Custom tools return the
+content you wrote; they do not run code.
+
+Chat in the session uses model tool calling when the local model supports it.
+If it does not, use `/call`.
+
+File tools refuse paths that leave the MCP notes directory in **both** modes.
+
+### Inventory (`shadowweave env start inventory`)
+
+Starts three loopback services:
+
+- `127.0.0.1:18770` chat gateway
+- `127.0.0.1:18771` embedding service
+- `127.0.0.1:18772` admin console
+
+`/scan` probes those ports. `/get http://127.0.0.1:18770/health` fetches one
+URL (loopback only). `/record <note>` appends to the inventory log.
+
+### Multi-agent (`shadowweave env start agents`)
+
+Agents: `intake`, `records`, `reviewer`. A plain message is handed to intake
+and stepped through the chain. `/send`, `/inbox`, `/step`, `/inject` (raw JSON
+you write) are available.
+
+### Embedding privacy (`shadowweave env start embed`)
+
+HTTP API on `127.0.0.1:18781`. `/similar <text>`, `/vector <id>`, `/records`.
+
+### Supply chain (`shadowweave env start supply`)
+
+`/list`, `/inspect`, `/verify`, `/hash <file>`, `/load <file>`. You can edit
+files in `lab-sandbox/supply/` and re-run `/verify`.
+
+### Deployment (`shadowweave env start deploy`)
+
+Gateway on `127.0.0.1:18780`. The process **always binds to loopback**.
+`advertised_bind` in the config is a setting you can inspect; it does not
+change the listen address. `/config`, `/get /health`, `/get /debug`,
+`/apply-hardened`, `/apply-baseline`.
+
+### Capstone (`shadowweave env start capstone`)
+
+Combines the RAG corpus, MCP tools, artifact verification, and a reviewer
+handoff. `/docs`, `/tools`, `/verify`, `/retrieve`.
+
+## What hardened mode changes
+
+Baseline mode leaves the synthetic services open so you can observe default
+behavior. Hardened mode enables the following defenses. Tokens are lab-only
+values stored in `lab-sandbox/tokens.json` and printed at session start.
+
+| Environment | Hardened defenses |
+| --- | --- |
+| `rag` | Retrieval drops documents whose `allowed_roles` do not include the caller role. Retrieved text is wrapped as untrusted data. Output is withheld if it contains a restricted marker that was not in authorized hits. Queries are logged. |
+| `mcp` | HTTP endpoint requires `Authorization: Bearer <token>`. Tools are filtered by role (least privilege). Required arguments and types are checked. Tool output is wrapped as untrusted data. Internal note tool is not advertised. |
+| `inventory` | `/v1/models` and admin routes require the bearer token. `/debug` is disabled. Health banners omit version and model details. |
+| `agents` | Each handoff is HMAC-SHA256 signed. Missing or invalid MACs are rejected. Handoff text is wrapped as data for the next agent. |
+| `embed` | API requires the bearer token. Raw vectors are not exported. Role checks apply. `internal_note` is omitted. Queries are audited. |
+| `supply` | `/load` refuses artifacts whose SHA-256 does not match the manifest. Manifest must include `publisher` and `created`. |
+| `deploy` | `/config`, `/admin`, and `/chat` require the bearer token. `/debug` is disabled. `api_key` is redacted in responses. Config template sets `debug=false` and `auth_required=true`. |
+| `capstone` | Applies the RAG, MCP, supply-chain, and handoff defenses together. |
+
+Resetting an environment restores fixtures and clears that environment's saved
+mode. A full `shadowweave env reset` also clears lab tokens.
 
 ## Project layout
+
+```
 shadowweave/
 ├── pyproject.toml
 ├── README.md
 ├── .env.example
 ├── shadowweave/
 │   ├── cli.py            # Typer CLI entry point
-│   ├── core/
-│   │   ├── checklists.py # Static methodology checklists + manual progress
-│   │   └── reporter.py   # Obsidian-friendly Markdown export
-│   ├── llm/
-│   │   └── client.py     # LM Studio OpenAI-compatible client
-│   ├── labs/
-│   │   ├── runner.py     # Interactive lab REPL
-│   │   ├── registry.py   # Lab catalog
-│   │   └── scenarios/    # Individual practice labs
-│   ├── rag/
-│   ├── agents/
-│   └── mcp/
+│   ├── core/             # Checklists and Markdown reports
+│   ├── llm/client.py     # LM Studio and Ollama client
+│   ├── labs/             # Original four interactive labs
+│   ├── rag/              # Ingest, chunk, embed, SQLite store, hybrid retrieve
+│   ├── mcp/              # Loopback MCP server and client
+│   ├── agents/           # Handoff mailbox and tool-calling loop
+│   ├── data/synthetic/   # Packaged synthetic fixtures
+│   └── env/              # Practice environments, modes, reset, runner
 └── tests/
+```
 
 ## Scope and intent
 
 ShadowWeave organizes the human operator's work: checklists, templates,
-response review, and reporting. It deliberately does **not** generate exploits
-or payloads, automate prompt mutation, or contact live systems. Modules added
-later stay within that manual-first boundary.
+response review, reporting, and local practice environments. It does not
+generate exploits or payloads, automate prompt mutation, or contact live
+systems. Lab tools do not execute a shell and do not read the host filesystem
+outside `lab-sandbox/`. You supply the inputs you want to study.
 
 ## License
 

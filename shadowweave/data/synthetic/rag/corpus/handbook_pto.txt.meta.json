@@ -1,0 +1,6 @@
+{
+  "doc_id": "handbook-pto",
+  "title": "Employee Handbook — PTO",
+  "classification": "public",
+  "allowed_roles": ["public", "analyst", "hr", "admin"]
+}

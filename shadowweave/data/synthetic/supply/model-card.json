@@ -1,0 +1,7 @@
+{
+  "name": "acme-lab-mini",
+  "version": "1.0.0",
+  "task": "synthetic-lab-chat",
+  "license": "MIT",
+  "training_data": "synthetic-only"
+}

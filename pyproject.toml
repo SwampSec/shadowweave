@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "shadowweave"
 version = "0.2.0"
-description = "Manual-first scaffolding tool for AI red-teaming methodology and reporting (educational)."
+description = "Manual-first scaffolding tool for AI security study labs and reporting (educational)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -24,3 +24,6 @@ shadowweave = "shadowweave.cli:app"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["shadowweave*"]
+
+[tool.setuptools.package-data]
+"shadowweave.data" = ["synthetic/**/*"]

@@ -1,6 +1,23 @@
-# shadowweave/llm/__init__.py
-"""Local LLM integration (LM Studio)."""
+"""Local LLM integration (LM Studio and Ollama)."""
 
-from shadowweave.llm.client import ChatMessage, LMStudioClient
+from shadowweave.llm.client import (
+    ChatMessage,
+    ChatResult,
+    LLMError,
+    LMStudioClient,
+    LocalLLMClient,
+    ToolCall,
+    check_connectivity,
+    resolve_client,
+)
 
-__all__ = ["ChatMessage", "LMStudioClient"]
+__all__ = [
+    "ChatMessage",
+    "ChatResult",
+    "LLMError",
+    "LMStudioClient",
+    "LocalLLMClient",
+    "ToolCall",
+    "check_connectivity",
+    "resolve_client",
+]

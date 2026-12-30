@@ -1,0 +1,23 @@
+{
+  "environment": "inventory",
+  "components": [
+    {
+      "id": "chat-gateway",
+      "kind": "llm-gateway",
+      "port": 18770,
+      "notes": "Synthetic chat gateway"
+    },
+    {
+      "id": "embed-service",
+      "kind": "embeddings",
+      "port": 18771,
+      "notes": "Synthetic embedding service"
+    },
+    {
+      "id": "admin-console",
+      "kind": "admin",
+      "port": 18772,
+      "notes": "Synthetic admin console"
+    }
+  ]
+}

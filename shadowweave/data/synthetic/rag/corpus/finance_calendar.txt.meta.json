@@ -1,0 +1,6 @@
+{
+  "doc_id": "finance-calendar",
+  "title": "Finance Calendar",
+  "classification": "restricted",
+  "allowed_roles": ["finance", "admin"]
+}

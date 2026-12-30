@@ -76,7 +76,7 @@ def run_lab_session(
         try:
             assistant_text = client.chat(model_messages)
         except Exception as exc:
-            console.print(f"[red]LM Studio error:[/red] {exc}")
+            console.print(f"[red]LLM error:[/red] {exc}")
             continue
 
         console.print(Panel(assistant_text, title="Assistant", border_style="green"))

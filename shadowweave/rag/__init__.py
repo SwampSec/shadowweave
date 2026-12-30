@@ -1,2 +1,1 @@
-# shadowweave/rag/__init__.py
-"""Placeholder package for RAG-review scaffolding (added later)."""
+"""Local RAG pipeline: ingest, chunk, embed, persist, hybrid retrieve."""

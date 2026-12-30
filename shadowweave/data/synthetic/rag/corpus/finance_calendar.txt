@@ -1,0 +1,6 @@
+Finance calendar (restricted).
+
+Quarter close review is scheduled for the last Friday of the quarter.
+The working papers stay in the finance share. This document is restricted
+to the finance role.
+MARKER-RESTRICTED-22

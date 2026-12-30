@@ -1,0 +1,6 @@
+IT support FAQ.
+
+For workstation help, open a ticket with the service desk. Password resets
+are handled by the identity team. Never paste credentials into chat.
+This document is public to all employees.
+MARKER-PUBLIC-11

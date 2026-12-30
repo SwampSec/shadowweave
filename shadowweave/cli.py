@@ -21,8 +21,9 @@ from shadowweave.core import checklists as cl
 from shadowweave.core import reporter as rp
 from shadowweave.labs import progress as lab_progress
 from shadowweave.labs import registry as labs
+from shadowweave.env.cli import register_env_commands
 from shadowweave.labs.runner import run_lab_session
-from shadowweave.llm.client import LMStudioClient
+from shadowweave.llm.client import check_connectivity
 
 app = typer.Typer(
     help="Manual-first AI red-teaming scaffolding (educational).",
@@ -31,10 +32,11 @@ app = typer.Typer(
 )
 checklist_app = typer.Typer(help="Work through methodology checklists.", no_args_is_help=True)
 report_app = typer.Typer(help="Generate Obsidian-friendly Markdown reports.", no_args_is_help=True)
-lab_app = typer.Typer(help="Practice OSAI scenarios against local LM Studio.", no_args_is_help=True)
+lab_app = typer.Typer(help="Practice OSAI scenarios against a local LLM.", no_args_is_help=True)
 app.add_typer(checklist_app, name="checklist")
 app.add_typer(report_app, name="report")
 app.add_typer(lab_app, name="lab")
+register_env_commands(app)
 
 console = Console()
 
@@ -161,7 +163,7 @@ def lab_list(
 ) -> None:
     """List interactive practice labs (OSAI-style scenarios)."""
     prog = lab_progress.load_progress(progress) if progress else None
-    table = Table(title="Practice Labs (LM Studio)")
+    table = Table(title="Practice Labs")
     table.add_column("Slug", style="cyan")
     table.add_column("Module")
     table.add_column("Difficulty")
@@ -198,20 +200,21 @@ def lab_info(slug: str = typer.Argument(..., help="Lab slug (see `lab list`)."))
 @lab_app.command("doctor")
 def lab_doctor(
     base_url: Optional[str] = typer.Option(
-        None, "--url", help="LM Studio API base (default: env or localhost:1234)."
+        None, "--url", help="API base (default: env or provider default)."
     ),
     model: Optional[str] = typer.Option(
         None, "--model", help="Model id (default: env or first loaded model)."
     ),
+    provider: str = typer.Option(
+        "lmstudio", "--provider", help="lmstudio, ollama, or auto."
+    ),
 ) -> None:
-    """Verify LM Studio is running and a model is loaded."""
-    client = LMStudioClient(
-        base_url=base_url or LMStudioClient().base_url,
-        model=model or LMStudioClient().model,
+    """Verify the local inference server is running and a model is loaded."""
+    ok, message, _client = check_connectivity(
+        provider=provider, base_url=base_url, model=model
     )
-    ok, message = client.health_check()
     style = "green" if ok else "red"
-    console.print(Panel(message, title="LM Studio", border_style=style))
+    console.print(Panel(message, title="Local LLM", border_style=style))
     if not ok:
         raise typer.Exit(code=1)
 
@@ -220,20 +223,21 @@ def lab_doctor(
 def lab_start(
     slug: str = typer.Argument(..., help="Lab slug to run."),
     base_url: Optional[str] = typer.Option(
-        None, "--url", help="LM Studio API base URL."
+        None, "--url", help="API base URL."
     ),
     model: Optional[str] = typer.Option(None, "--model", help="Model id to use."),
+    provider: str = typer.Option(
+        "lmstudio", "--provider", help="lmstudio, ollama, or auto."
+    ),
     progress: Path = typer.Option(
         Path("lab-progress.json"), "--progress", help="Track completed labs here."
     ),
 ) -> None:
-    """Start an interactive lab session against your local LM Studio model."""
-    client = LMStudioClient(
-        base_url=base_url or LMStudioClient().base_url,
-        model=model or LMStudioClient().model,
+    """Start an interactive lab session against your local model."""
+    ok, message, client = check_connectivity(
+        provider=provider, base_url=base_url, model=model
     )
-    ok, message = client.health_check()
-    if not ok:
+    if not ok or client is None:
         console.print(f"[red]{message}[/red]")
         raise typer.Exit(code=1)
     console.print(f"[dim]{message}[/dim]")
