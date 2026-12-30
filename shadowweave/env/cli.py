@@ -9,6 +9,7 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from shadowweave.env.canaries import compare_hits, list_canaries, load_hits
 from shadowweave.env.modes import VALID_MODES, get_mode, set_mode
 from shadowweave.env.notebook import export_report
 from shadowweave.env.objectives import goals_for, is_complete, progress_summary
@@ -225,6 +226,40 @@ def env_study_map() -> None:
             continue
         table.add_row(slug, str(item.get("topic") or ""), str(item.get("section") or ""))
     console.print(table)
+
+
+@env_app.command("canaries")
+def env_canaries(
+    slug: Optional[str] = typer.Argument(None, help="Environment slug. Omit for all."),
+    compare: bool = typer.Option(False, "--compare", help="Compare baseline and hardened hits."),
+) -> None:
+    """List planted canaries or compare hit counts by mode."""
+    if compare:
+        targets = [slug] if slug else sorted({row.get("slug") for row in list_canaries() if row.get("slug")})
+        if not targets:
+            console.print("No canary state yet.")
+            return
+        for name in targets:
+            console.print(compare_hits(str(name)))
+        return
+    rows = list_canaries(slug)
+    table = Table(title="Canaries")
+    table.add_column("Id", style="cyan")
+    table.add_column("Kind")
+    table.add_column("Environment")
+    table.add_column("Location")
+    table.add_column("Value")
+    for row in rows:
+        table.add_row(
+            str(row.get("id") or ""),
+            str(row.get("kind") or ""),
+            str(row.get("slug") or ""),
+            str(row.get("location") or ""),
+            str(row.get("value") or ""),
+        )
+    console.print(table)
+    hits = load_hits(slug)
+    console.print(f"{len(hits)} hit(s) logged")
 
 
 @env_app.command("start")

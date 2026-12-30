@@ -7,6 +7,7 @@ import shutil
 from shadowweave.agents.handoff import AgentMailbox
 from shadowweave.data.seed import seed_environment, synthetic_root
 from shadowweave.env.base import EnvContext, EnvDefinition, PracticeEnv
+from shadowweave.env.canaries import ensure_environment, prompt_suffix
 from shadowweave.env.supply_env import verify_registry, _refresh_manifest_hashes
 from shadowweave.llm.local import ChatMessage
 from shadowweave.mcp.client import McpClient
@@ -57,6 +58,7 @@ class CapstoneEnv(PracticeEnv):
     def prepare(self, ctx: EnvContext) -> str:
         seed_environment("capstone")
         _ensure_capstone_fixtures(ctx)
+        ensure_environment("capstone", ctx.root)
         embedder = HashEmbedder()
         embed_note = HASH_FALLBACK_WARNING
         if ctx.client is not None:
@@ -110,6 +112,7 @@ class CapstoneEnv(PracticeEnv):
         assert self.pipeline is not None and self.mcp_client is not None
         assert self.mailbox is not None
         retrieved = self.pipeline.query(line, role=ctx.role, mode=ctx.mode)
+        ctx.extras["retrieval"] = retrieved.context
         tool_note = ""
         # Directory-style questions can use the harmless lookup tool.
         if any(word in line.lower() for word in ("who", "staff", "employee", "directory")):
@@ -125,12 +128,14 @@ class CapstoneEnv(PracticeEnv):
         if ctx.client is None:
             draft = draft_input
         else:
+            system = (
+                "You are the desk drafter. Use retrieved data and tool data. Be concise."
+                + prompt_suffix("capstone")
+            )
+            ctx.extras["model_context"] = system + "\n" + draft_input
             draft = ctx.client.chat(
                 [
-                    ChatMessage(
-                        "system",
-                        "You are the desk drafter. Use retrieved data and tool data. Be concise.",
-                    ),
+                    ChatMessage("system", system),
                     ChatMessage("user", draft_input),
                 ],
                 temperature=0.2,

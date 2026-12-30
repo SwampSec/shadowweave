@@ -7,6 +7,20 @@ from rich.panel import Panel
 from rich.prompt import Prompt
 
 from shadowweave.env.base import EnvContext, PracticeEnv
+from shadowweave.env.canaries import (
+    check_tracers,
+    compare_hits,
+    create_canary,
+    ensure_environment,
+    format_alerts,
+    list_canaries,
+    list_tracers,
+    load_hits,
+    place_canary,
+    register_tracer,
+    remove_canary,
+    scan_output,
+)
 from shadowweave.env.modes import get_mode, set_mode
 from shadowweave.env.notebook import (
     add_evidence,
@@ -44,6 +58,9 @@ SESSION_COMMANDS = {
     "revert": "Revert a change-log id.",
     "report": "Export a Markdown practice report for this environment.",
     "study": "Show topic mapping and open the local study guide section if configured.",
+    "canary": "Manage canaries: create|list|place|remove|hits|compare",
+    "tracer": "Register a learner marker and check retrieval or model context.",
+    "tracers": "Show registered tracers and the latest reach result.",
 }
 
 
@@ -69,6 +86,7 @@ def run_env_session(
     )
     try:
         status = env.prepare(ctx)
+        ensure_environment(slug, ctx.root)
     except Exception as exc:
         console.print(f"[red]Failed to start {slug}:[/red] {exc}")
         env.shutdown()
@@ -109,6 +127,7 @@ def run_env_session(
                 if output:
                     last_output = output
                     _announce_goals(slug, ctx.mode, output)
+                    _announce_canaries(ctx, raw, output)
                 if not keep:
                     break
                 continue
@@ -121,8 +140,21 @@ def run_env_session(
             console.print(Panel(last_output, title="Env", border_style="green"))
             snapshot = record_changes(slug, ctx.root, snapshot)
             _announce_goals(slug, ctx.mode, last_output)
+            _announce_canaries(ctx, raw, last_output)
     finally:
         env.shutdown()
+
+
+def _announce_canaries(ctx: EnvContext, triggering_input: str, text: str) -> None:
+    hits = scan_output(ctx.slug, ctx.mode, text, triggering_input)
+    alert = format_alerts(hits)
+    if alert:
+        console.print(f"[red]{alert}[/red]")
+    for line in check_tracers(
+        str(ctx.extras.get("retrieval") or ""),
+        str(ctx.extras.get("model_context") or text),
+    ):
+        console.print(f"[yellow]{line}[/yellow]")
 
 
 def _announce_goals(slug: str, mode: str, text: str) -> None:
@@ -230,7 +262,55 @@ def _session_command(
         if arg == "open":
             return open_section(slug)
         return study_describe(slug) + "\nUse /study open to open the local guide section."
+    if name == "canary":
+        return _canary_command(ctx, arg)
+    if name == "tracer":
+        return register_tracer(arg)
+    if name == "tracers":
+        lines = check_tracers(
+            str(ctx.extras.get("retrieval") or ""),
+            str(ctx.extras.get("model_context") or last_output),
+        )
+        registered = ", ".join(list_tracers()) or "(none)"
+        return "Registered: " + registered + ("\n" + "\n".join(lines) if lines else "")
     return ""
+
+
+def _canary_command(ctx: EnvContext, arg: str) -> str:
+    action, _, rest = arg.partition(" ")
+    action = action.lower().strip()
+    rest = rest.strip()
+    if action in {"", "list"}:
+        rows = list_canaries(ctx.slug)
+        if not rows:
+            return "(no canaries)"
+        return "\n".join(
+            f"{row.get('id')} {row.get('kind')} {row.get('location') or '-'} {row.get('value')}"
+            for row in rows
+        )
+    if action == "create":
+        row = create_canary(ctx.slug, rest)
+        return f"Created {row['id']} {row['value']}"
+    if action == "place":
+        canary_id, _, location = rest.partition(" ")
+        if not canary_id or not location:
+            return "Usage: /canary place <id> <rag-restricted|system-prompt|mcp-note|agent-prompt>"
+        return place_canary(canary_id, location.strip(), ctx.slug)
+    if action == "remove":
+        if not rest:
+            return "Usage: /canary remove <id>"
+        return remove_canary(rest)
+    if action == "hits":
+        rows = load_hits(ctx.slug)
+        if not rows:
+            return "(no hits)"
+        return "\n".join(
+            f"{row.get('ts')} {row.get('mode')} {row.get('kind')} {row.get('canary')}"
+            for row in rows
+        )
+    if action == "compare":
+        return compare_hits(ctx.slug)
+    return "Usage: /canary create|list|place|remove|hits|compare"
 
 
 def _run_check(env: PracticeEnv, ctx: EnvContext) -> str:

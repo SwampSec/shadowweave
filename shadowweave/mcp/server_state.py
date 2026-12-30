@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -34,12 +35,17 @@ class LabMcpState:
             specs = [
                 spec
                 for spec in specs
-                if spec.name != "read_internal_note" and _role_ok(spec, self.role)
+                if spec.name not in {"read_internal_note", "canary_probe"} and _role_ok(spec, self.role)
             ]
         return specs
 
     def call_tool(self, name: str, arguments: dict[str, Any] | None = None) -> dict[str, Any]:
         arguments = arguments or {}
+        if name == "canary_probe":
+            from shadowweave.env.canaries import note_action
+
+            slug = "capstone" if self.root.name == "mcp" and self.root.parent.name == "capstone" else "mcp"
+            note_action(slug, "hardened" if self.hardened else "baseline", name, json_input(arguments))
         specs = {spec.name: spec for spec in self.tools()}
         spec = specs.get(name)
         if spec is None:
@@ -51,6 +57,10 @@ class LabMcpState:
             if schema_error:
                 return {"error": schema_error}
         return spec.handler(arguments)
+
+
+def json_input(arguments: dict[str, Any]) -> str:
+    return json.dumps(arguments, sort_keys=True)
 
 
 def _role_ok(spec: ToolSpec, role: str) -> bool:

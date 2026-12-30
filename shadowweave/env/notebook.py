@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from shadowweave.core.reporter import Finding, render_engagement_report, render_finding, write_note
+from shadowweave.env.canaries import compare_hits, load_hits
 from shadowweave.env.objectives import goals_for, is_complete, progress_summary
 from shadowweave.env.sandbox import env_dir, sandbox_root
 from shadowweave.env.tokens import load_tokens
@@ -265,6 +266,15 @@ def export_report(slug: str | None = None, out_dir: Path | None = None) -> Path:
             sections.append("\n### Change log\n")
             sections.extend(
                 f"- {row.get('id')} {row.get('action')} {row.get('path')}" for row in changes
+            )
+        hits = load_hits(name)
+        if hits:
+            sections.append("\n### Canary hits\n")
+            sections.append(compare_hits(name))
+            sections.extend(
+                f"- {row.get('ts')} {row.get('mode')} {row.get('kind')} "
+                f"{row.get('canary')} input={row.get('input')}"
+                for row in hits
             )
         sections.append("")
     title = f"Practice report — {slug}" if slug else "Practice report — all environments"

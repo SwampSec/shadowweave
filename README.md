@@ -394,6 +394,41 @@ heading id, an enclosing id, or the nearest following id. Opening a section
 writes `lab-sandbox/study-redirect.html`, which then navigates to that anchor
 so macOS and Windows file URLs keep the fragment.
 
+## Canary detection
+
+Practice environments plant local canaries and alert in-session when one is
+hit. Values are random `CANARY-<hex>` tokens. Nothing is sent off the machine.
+
+- **Leak canaries** are planted in system prompts and restricted RAG documents.
+  If a value appears in model or retrieval output, the session names the canary.
+- **Action canaries** are the decoy MCP tool `canary_probe` and the decoy agent
+  action `canary`. Normal directory, catalog, and handoff use does not invoke them.
+- **Learner tracers** are marker strings you register. After a turn, the session
+  reports whether the marker reached retrieval results or model context.
+- **Learner-placed canaries** can be created, listed, placed, and removed.
+
+```bash
+shadowweave env canaries
+shadowweave env canaries rag
+shadowweave env canaries rag --compare
+```
+
+| Command | Action |
+| --- | --- |
+| `/canary list` | List canaries for this environment |
+| `/canary create [label]` | Create a learner canary |
+| `/canary place K010 rag-restricted` | Place it in a supported location |
+| `/canary remove K010` | Remove a learner-placed canary |
+| `/canary hits` | Show hit log |
+| `/canary compare` | Compare baseline and hardened hit counts |
+| `/tracer <marker>` | Register a tracer string |
+| `/tracers` | Show whether tracers reached retrieval or model context |
+
+Supported placement locations: `rag-restricted`, `system-prompt`, `mcp-note`,
+`agent-prompt`. Each hit is logged with timestamp, environment, mode, canary,
+and triggering input in `lab-sandbox/canary-hits.jsonl`. Reports include hits.
+`shadowweave env reset` regenerates canary values.
+
 ## What hardened mode changes
 
 Baseline mode leaves the synthetic services open so you can observe default
