@@ -1,2 +1,2 @@
 # shadowweave/mcp/__init__.py
-"""Placeholder package for MCP-review scaffolding (added later)."""
+"""Package marker. The MCP drill is the ``mcp-surface`` lab, not this package."""

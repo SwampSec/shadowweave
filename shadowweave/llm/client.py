@@ -9,12 +9,17 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 import requests
 from dotenv import load_dotenv
 
+# Cwd .env wins when both exist; the project file fills anything still unset
+# so `shadowweave` works when launched outside the repo.
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv()
+load_dotenv(_PROJECT_ROOT / ".env")
 
 DEFAULT_BASE_URL = "http://localhost:1234/v1"
 DEFAULT_TIMEOUT = 120

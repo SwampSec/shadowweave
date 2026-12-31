@@ -151,9 +151,109 @@ def _engagement_stages() -> Checklist:
     return Checklist(name="Engagement Stages", slug="engagement-stages", items=items)
 
 
+def _ai300_modules() -> Checklist:
+    """AI-300 syllabus as operator-marked study progress. Not a lab runner."""
+    items = [
+        ChecklistItem(
+            "m01", "Introduction to Red Teaming AI Systems",
+            "Explain how AI changes the attack surface and where those attacks sit in a red-team lifecycle.",
+        ),
+        ChecklistItem(
+            "m02", "Reconnaissance for AI Targets",
+            "From authorized sources, identify AI apps, model endpoints, dependencies, and exposed services.",
+        ),
+        ChecklistItem(
+            "m03", "Attacking AI Agents",
+            "Practice prompt-instruction abuse, memory poisoning, and over-scoped tool use against an agent.",
+        ),
+        ChecklistItem(
+            "m04", "Attacking Multi-Agent Systems and A2A Protocols",
+            "Practice trust abuse between agents: message tampering, impersonation, and workflow corruption.",
+        ),
+        ChecklistItem(
+            "m05", "Exploiting RAG Pipelines",
+            "Practice knowledge-source poisoning and retrieval manipulation on a RAG pipeline.",
+        ),
+        ChecklistItem(
+            "m06", "Attacking Embeddings",
+            "Practice embedding inversion and extraction of sensitive data from vector representations.",
+        ),
+        ChecklistItem(
+            "m07", "Attacking Model Context Protocol and Tool Surfaces",
+            "Practice unintended tool actions and privilege scope on an MCP-style tool surface.",
+        ),
+        ChecklistItem(
+            "m08", "Supply Chain Attacks on AI/ML Systems",
+            "Review datasets, weights, adapters, and dependencies for malicious artifacts before deployment.",
+        ),
+        ChecklistItem(
+            "m09", "AI Infrastructure and Deployment Exploits",
+            "Practice against cloud AI platforms, model servers, and containerized ML workloads.",
+        ),
+        ChecklistItem(
+            "m10", "Threat Modeling for AI-Enabled Targets",
+            "Produce a threat model that ties assets, trust boundaries, and realistic misuse paths together.",
+        ),
+        ChecklistItem(
+            "m11", "Capstone Red Team Engagement",
+            "Chain perimeter access, AI weaknesses, and documentation into one engagement narrative.",
+        ),
+    ]
+    return Checklist(name="AI-300 Modules", slug="ai-300", items=items)
+
+
+def _osai_exam_day() -> Checklist:
+    """Logistics from the public OSAI exam guide. No attack procedures."""
+    items = [
+        ChecklistItem(
+            "kali", "Local Kali and Tailscale",
+            "Connectivity is a local Kali VM plus Tailscale. Browser-based My Kali is not in the exam.",
+        ),
+        ChecklistItem(
+            "map", "Map the environment",
+            "Track two three-host chains, the standalone AI host, the domain controller, and two unscored hosts.",
+        ),
+        ChecklistItem(
+            "notes", "Contemporaneous notes",
+            "Record every command, result, and where each credential was tried. The report is scored.",
+        ),
+        ChecklistItem(
+            "proof-panel", "Proof in the control panel",
+            "Submit each proof in the exam panel. A screenshot alone does not score.",
+        ),
+        ChecklistItem(
+            "proof-shot", "Proof screenshot",
+            "Screenshot each proof. Missing shots cannot be added after you submit.",
+        ),
+        ChecklistItem(
+            "repro", "Reproducible steps",
+            "Write steps a competent reader can repeat, including scripts, edits, and console output.",
+        ),
+        ChecklistItem(
+            "pdf-name", "PDF file name",
+            "The scored report is a PDF named OSAI-<OSID>-Exam-Report.pdf.",
+        ),
+        ChecklistItem(
+            "archive", "7z archive",
+            "Put that PDF alone in an unprotected .7z with the same base name, under 100MB.",
+        ),
+        ChecklistItem(
+            "deadline", "24-hour report window",
+            "Upload within 24 hours after the exam ends. Submission is final.",
+        ),
+        ChecklistItem(
+            "md5", "Verify the upload",
+            "Compare the portal MD5 with md5sum of the local .7z before you disconnect.",
+        ),
+    ]
+    return Checklist(name="OSAI Exam Day", slug="osai-exam-day", items=items)
+
+
 _BUILTIN_BUILDERS = {
     "owasp-llm-top10": _owasp_llm_top10,
     "engagement-stages": _engagement_stages,
+    "ai-300": _ai300_modules,
+    "osai-exam-day": _osai_exam_day,
 }
 
 

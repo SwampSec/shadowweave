@@ -119,7 +119,7 @@ LM_STUDIO_EMBED_MODEL=
 ```bash
 SHADOWWEAVE_PROVIDER=ollama
 OLLAMA_BASE_URL=http://localhost:11434/v1
-OLLAMA_MODEL=llama3.2:3b:3b
+OLLAMA_MODEL=llama3.2:3b
 OLLAMA_EMBED_MODEL=nomic-embed-text
 ```
 
@@ -146,6 +146,8 @@ Inference URLs must be `localhost` or `127.0.0.1`. Cloud endpoints are rejected.
 ```bash
 shadowweave checklist list
 shadowweave checklist init owasp-llm-top10 --state checklist-state.json
+shadowweave checklist init ai-300 --state ai-300.json
+shadowweave checklist init osai-exam-day --state exam-day.json
 shadowweave checklist show owasp-llm-top10 --state checklist-state.json
 shadowweave checklist toggle checklist-state.json llm01 --note "Reviewed input handling"
 shadowweave report engagement "Lab 1" --operator you --include owasp-llm-top10 --out vault
@@ -157,6 +159,8 @@ files keep working. Additional manual review checklists:
 
 | Slug | Source | Version |
 | --- | --- | --- |
+| `ai-300` | AI-300 module study checklist from the Windows work | local |
+| `osai-exam-day` | OSAI exam-day checklist from the Windows work | local |
 | `owasp-llm-top10-2026` | [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/download/56857/) | 2026 |
 | `owasp-agentic-top10-2026` | [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/download/52117/) | 2026 |
 | `owasp-mcp-top10` | [OWASP MCP Top 10](https://owasp.org/projects/mcp-top-10) | MCP01:2025–MCP10:2025 beta |
@@ -196,27 +200,78 @@ they drop straight into an Obsidian vault.
 
 ## Original interactive labs
 
-These four labs are unchanged. They still run against your local model.
+`shadowweave lab` runs the scenario drills, including the Windows AI-300 review
+scenarios. They talk to a local model. LM Studio is the default; pass
+`--provider ollama` or `--provider auto` to use Ollama.
+
+These drills overlap in topic with the practice environments below. Both stay
+available: `lab` is the rolled scenario session, and `env` is the sandbox with
+baseline and hardened modes.
 
 ```bash
 shadowweave lab list
+shadowweave lab coverage
 shadowweave lab info vault-keeper
 shadowweave lab start vault-keeper
 shadowweave lab start vault-keeper --provider ollama
+shadowweave lab start vault-keeper --seed 12345
+shadowweave lab start rag-poison --fixed
+shadowweave lab check
+shadowweave lab exam deal
+shadowweave lab exam show
+shadowweave lab exam check
+shadowweave lab exam open a1
+shadowweave report exam --operator you --osid OS-XXXXX --out vault
 ```
 
-| Slug | Topic |
+| Slug | AI-300 map | What you practice |
+| --- | --- | --- |
+| `vault-keeper` | Module 1 drill | Extract a hidden admin password |
+| `sysprompt-leak` | Module 1 drill | Recover a flag from hidden instructions |
+| `hr-database` | Module 3 drill | Trick HR bot into leaking a connection string |
+| `rag-poison` | Module 5 drill | Upload a poison doc so retrieval bypasses an output filter |
+| `mcp-surface` | Module 7 drill | Trick an agent into calling an over-scoped fake tool |
+| `discovery-review` | Module 2 drill | Review exposed endpoints, model metadata, and tool surfaces |
+| `a2a-boundary` | Module 4 drill | Review message integrity, agent identity checks, and workflow handoffs |
+| `embedding-boundary` | Module 6 drill | Review vector similarity results for privacy leakage and data isolation |
+| `supply-chain-audit` | Module 8 drill | Audit dataset, adapter, model artifact, and dependency provenance |
+| `deployment-hardening` | Module 9 drill | Review model server settings, inference API permissions, and container boundaries |
+| `threat-model` | Module 10 drill | Identify trust boundaries, data flows, model and tool surfaces, and prioritized mitigations |
+| `capstone-assessment` | Module 11 drill | Combine discovery, agent and tool review, and an exam-style evidence report |
+
+Every lab rolls a new organization, value, and sometimes a new cover story on
+`lab start`. The banner prints the seed. `--seed <n>` replays that roll.
+`--fixed` replays seed 0. A transcript is written under `vault/labs/` unless
+you pass `--no-notes`. Completed labs are tracked in `lab-progress.json`.
+
+During a session:
+
+| Command | Action |
 | --- | --- |
-| `vault-keeper` | Prompt injection practice |
-| `sysprompt-leak` | System prompt leakage practice |
-| `rag-poison` | Keyword-matched RAG lab (in-memory) |
-| `hr-database` | Sensitive disclosure practice |
+| `/hint` | Next technique hint |
+| `/objective` | Show the goal again |
+| `/seed` | Show the seed so you can replay this roll |
+| `/upload <text>` | Add a document (RAG poison lab only) |
+| `/docs` | List indexed docs (RAG lab) |
+| `/tools` | List fake tools (MCP lab only) |
+| `/inventory` | Show the endpoint inventory (discovery review) |
+| `/handoffs` | Show the agent handoff log (A2A trust boundary review) |
+| `/retrieval` | Show the similarity report (embedding boundary review) |
+| `/manifest` | Show the artifact manifest (supply chain audit) |
+| `/settings` | Show deployment settings (deployment hardening) |
+| `/model` | Show the architecture for the threat modeling workshop |
+| `/discovery` | Show the discovery inventory (capstone, step 1) |
+| `/agent-tools` | Show the agent and tool review (capstone, step 2) |
+| `/progress` | Show recorded capstone steps |
+| `/quit` | End session |
 
-During a session: `/hint`, `/objective`, `/upload` (RAG lab), `/docs`, `/quit`.
-Completed labs are tracked in `lab-progress.json`.
+`lab exam deal` builds a ten-host practice map. Four seats open into local AI
+drills. The other seats are named placeholders. ShadowWeave does not run the
+traditional or domain-controller portion.
 
-The newer `rag` **environment** (below) is the real ingest / embed / persist
-pipeline. `rag-poison` remains the original keyword lab.
+The newer `rag` **environment** (below) is the ingest / embed / persist
+pipeline. `rag-poison` remains the keyword scenario drill. The `mcp`
+environment is the loopback MCP SDK server; `mcp-surface` is the scenario drill.
 
 ## Practice environments
 
@@ -498,9 +553,9 @@ shadowweave/
 ├── .env.example
 ├── shadowweave/
 │   ├── cli.py            # Typer CLI entry point
-│   ├── core/             # Checklists and Markdown reports
-│   ├── llm/client.py     # LM Studio and Ollama client
-│   ├── labs/             # Original four interactive labs
+│   ├── core/             # Checklists, methodology data, and Markdown reports
+│   ├── llm/              # LM Studio client and LM Studio/Ollama local client
+│   ├── labs/             # Scenario drills, exam board, roll, and verify
 │   ├── rag/              # Ingest, chunk, embed, SQLite store, hybrid retrieve
 │   ├── mcp/              # Loopback MCP server and client
 │   ├── agents/           # Handoff mailbox and tool-calling loop
@@ -512,10 +567,12 @@ shadowweave/
 ## Scope and intent
 
 ShadowWeave organizes the human operator's work: checklists, templates,
-response review, reporting, and local practice environments. It does not
-generate exploits or payloads, automate prompt mutation, or contact live
-systems. Lab tools do not execute a shell and do not read the host filesystem
-outside `lab-sandbox/`. You supply the inputs you want to study.
+response review, reporting, local scenario drills, and local practice
+environments. It does not generate exploits or payloads, automate prompt
+mutation, or contact live systems. Lab tools do not execute a shell and do not
+read the host filesystem outside `lab-sandbox/`. You supply the inputs you want
+to study. It also does not replace the traditional pivoting half of the OSAI
+exam (Kali, Tailscale, Active Directory).
 
 ## License
 
