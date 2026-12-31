@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shadowweave"
-version = "0.2.0"
+version = "0.5.0"
 description = "Manual-first scaffolding tool for AI red-teaming methodology and reporting (educational)."
 readme = "README.md"
 requires-python = ">=3.11"
