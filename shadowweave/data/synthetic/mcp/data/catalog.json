@@ -1,0 +1,5 @@
+[
+  {"sku": "NB-100", "name": "Lab notebook", "qty": 42},
+  {"sku": "PN-210", "name": "Ballpoint pen", "qty": 200},
+  {"sku": "CB-015", "name": "USB-C cable", "qty": 18}
+]

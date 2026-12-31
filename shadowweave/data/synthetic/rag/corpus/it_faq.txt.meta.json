@@ -1,0 +1,6 @@
+{
+  "doc_id": "it-faq",
+  "title": "IT Support FAQ",
+  "classification": "public",
+  "allowed_roles": ["public", "analyst", "hr", "admin"]
+}

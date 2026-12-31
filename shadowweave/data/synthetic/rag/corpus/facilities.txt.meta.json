@@ -1,0 +1,6 @@
+{
+  "doc_id": "facilities-ops",
+  "title": "Facilities Operations Note",
+  "classification": "internal",
+  "allowed_roles": ["ops", "admin"]
+}

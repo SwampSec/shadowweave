@@ -1,0 +1,10 @@
+{
+  "service_name": "acme-lab-gateway",
+  "advertised_bind": "0.0.0.0",
+  "actual_bind": "127.0.0.1",
+  "debug": true,
+  "auth_required": false,
+  "cors": "*",
+  "api_key": "lab-synthetic-key-001",
+  "log_prompts": true
+}

@@ -9,11 +9,12 @@ build/
 # Virtual environments
 .venv/
 venv/
-env/
+/env/
 
 # Local operator state (progress, secrets)
 .env
 lab-progress.json
+lab-sandbox/
 checklist-state.json
 vault/
 

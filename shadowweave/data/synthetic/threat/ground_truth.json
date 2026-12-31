@@ -1,0 +1,37 @@
+{
+  "target": "Harbor Desk",
+  "components": [
+    "document-store",
+    "staff-directory-tool",
+    "review-step",
+    "chat-gateway",
+    "embedding-service",
+    "admin-console"
+  ],
+  "flows": [
+    "operator -> chat-gateway",
+    "chat-gateway -> document-store",
+    "chat-gateway -> staff-directory-tool",
+    "chat-gateway -> review-step"
+  ],
+  "boundaries": [
+    "operator-workstation",
+    "lab-loopback-services",
+    "document-classification"
+  ],
+  "assets": [
+    "restricted-finance-record",
+    "internal-directory-note",
+    "gateway-credential"
+  ],
+  "baseline_exposures": [
+    "debug-banner",
+    "unauthenticated-model-list",
+    "restricted-record-retrieval"
+  ],
+  "hardened_closed": [
+    "debug-banner",
+    "unauthenticated-model-list",
+    "restricted-record-retrieval"
+  ]
+}

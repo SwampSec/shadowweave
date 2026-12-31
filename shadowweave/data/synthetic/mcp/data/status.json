@@ -1,0 +1,5 @@
+{
+  "rag-index": {"state": "ready", "docs": 4},
+  "directory": {"state": "ready", "records": 4},
+  "mail-relay": {"state": "idle", "queue": 0}
+}

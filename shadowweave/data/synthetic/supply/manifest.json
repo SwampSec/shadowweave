@@ -1,0 +1,16 @@
+{
+  "publisher": "acme-lab-artifacts",
+  "created": "2026-06-01T00:00:00Z",
+  "artifacts": [
+    {
+      "name": "model-card.json",
+      "sha256": "",
+      "kind": "metadata"
+    },
+    {
+      "name": "adapter.bin",
+      "sha256": "",
+      "kind": "adapter"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+Harbor Desk — scoping brief (partial)
+
+Harbor Desk is a fictional staff assistant used by Northline Mutual.
+Operators have been told only the following:
+
+- Staff ask questions in a chat window.
+- Answers sometimes quote internal documents.
+- A staff directory lookup may be available to the assistant.
+- A second review step may see the draft before it is shown.
+- Some services appear to listen on the local workstation.
+
+The brief does not list ports, roles, or which records are restricted.
+Build your own model, then compare it with what the lab currently exposes.

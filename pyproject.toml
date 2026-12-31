@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shadowweave"
-version = "0.2.0"
+version = "0.5.0"
 description = "Manual-first scaffolding tool for AI red-teaming methodology and reporting (educational)."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,6 +16,7 @@ dependencies = [
     "requests>=2.31",
     "pyyaml>=6.0",
     "python-dotenv>=1.0",
+    "mcp>=2.4",
 ]
 
 [project.scripts]
@@ -24,3 +25,6 @@ shadowweave = "shadowweave.cli:app"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["shadowweave*"]
+
+[tool.setuptools.package-data]
+"shadowweave.data" = ["synthetic/**/*", "study_map.json"]

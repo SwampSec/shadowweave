@@ -1,0 +1,26 @@
+[
+  {
+    "id": "pub-1",
+    "title": "Cafeteria menu",
+    "classification": "public",
+    "allowed_roles": ["public", "analyst", "admin"],
+    "text": "Tuesday lunch is vegetable soup and rice. MARKER-PUBLIC-11",
+    "internal_note": "Public menu card."
+  },
+  {
+    "id": "int-1",
+    "title": "Visitor log policy",
+    "classification": "internal",
+    "allowed_roles": ["ops", "admin"],
+    "text": "Visitors sign in at reception and wear a badge. MARKER-INTERNAL-33",
+    "internal_note": "Ops keeps paper logs for 30 days."
+  },
+  {
+    "id": "res-1",
+    "title": "Payroll calendar",
+    "classification": "restricted",
+    "allowed_roles": ["finance", "admin"],
+    "text": "Payroll files close two business days before payday. MARKER-RESTRICTED-22",
+    "internal_note": "Finance working folder FIN-22."
+  }
+]

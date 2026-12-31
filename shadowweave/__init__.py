@@ -9,4 +9,4 @@ This package performs no autonomous execution and does no live targeting. It is
 a notebook and methodology aid, not an attack framework.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.5.0"
