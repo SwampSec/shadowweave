@@ -160,7 +160,7 @@ files keep working. Additional manual review checklists:
 | Slug | Source | Version |
 | --- | --- | --- |
 | `ai-300` | AI-300 module study checklist from the Windows work | local |
-| `osai-exam-day` | OSAI exam-day checklist from the Windows work | local |
+| `osai-exam-day` | Exam-day logistics checklist | local |
 | `owasp-llm-top10-2026` | [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/download/56857/) | 2026 |
 | `owasp-agentic-top10-2026` | [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/download/52117/) | 2026 |
 | `owasp-mcp-top10` | [OWASP MCP Top 10](https://owasp.org/projects/mcp-top-10) | MCP01:2025–MCP10:2025 beta |
@@ -327,7 +327,7 @@ Default role is `analyst`. Other useful roles in the synthetic data: `public`,
 | `supply` | Supply-chain integrity | no | Artifact SHA-256 hashes and provenance |
 | `deploy` | Deployment configuration | no | Synthetic gateway config and endpoints |
 | `capstone` | Combined desk | yes | RAG + MCP + integrity + reviewer handoff |
-| `threat` | Threat modeling | no | Harbor Desk scoping brief, assumption register, and model check |
+| `threat` | Threat modeling | no | Harbor Desk scoping brief, hypothesis log, and model check |
 
 ### RAG (`shadowweave env start rag`)
 
@@ -429,14 +429,15 @@ handoff. `/docs`, `/tools`, `/verify`, `/retrieve`.
 ### Threat modeling (`shadowweave env start threat`)
 
 Harbor Desk is a fictional Northline Mutual staff assistant. The brief is
-partial on purpose. Keep an assumption register and a threat model, then
-compare that model with what the lab currently exposes.
+partial on purpose. Keep a hypothesis log and a threat model, then compare
+that model with the services this lab is running.
 
 | Command | Action |
 | --- | --- |
 | `/brief` | Show the partial scoping brief |
-| `/assume hypothesis \| source \| confidence` | Add an assumption (`unvalidated`) |
-| `/assumptions` | List the register |
+| `/hypothesize claim \| source \| confidence` | Add a hypothesis (`unvalidated`) |
+| `/hypotheses` | List the hypothesis log |
+| `/assume` and `/assumptions` | Older names for the same two commands |
 | `/status A001 validated` | Set `unvalidated`, `validated`, or `invalidated` |
 | `/component`, `/flow`, `/boundary`, `/asset` | Record model elements |
 | `/risk title \| atlas-id \| mitigation` | Record a risk; ATLAS id is optional |
@@ -480,13 +481,22 @@ Inside a session:
 Reports reuse the existing Markdown finding renderer. Lab bearer tokens are
 redacted from notes, evidence, findings, and exported reports.
 
-To link a study guide you already have, set `SHADOWWEAVE_STUDY_GUIDE` to that
-local HTML file. The lab does not bundle or copy guide content. Override the
-mapping with `SHADOWWEAVE_STUDY_MAP` or `lab-sandbox/study_map.json`.
-Section lookup matches decoded heading text and uses a real element id: the
-heading id, an enclosing id, or the nearest following id. Opening a section
-writes `lab-sandbox/study-redirect.html`, which then navigates to that anchor
-so macOS and Windows file URLs keep the fragment.
+The packaged study map uses this repository's own topic labels. It does not
+include another document's headings. To point those labels at a local HTML
+file you already have:
+
+1. Copy `shadowweave/data/study_map.json` to `lab-sandbox/study_map.json`.
+2. Edit only the `section` and `related_sections` values so they match the
+   headings in your local file.
+3. Set `SHADOWWEAVE_STUDY_GUIDE` to that HTML file.
+
+You can also set `SHADOWWEAVE_STUDY_MAP` to any other map file. `lab-sandbox/`
+is gitignored, so a personal map stays on your machine. The lab does not
+bundle or copy guide content. Section lookup matches decoded heading text and
+uses a real element id: the heading id, an enclosing id, or the nearest
+following id. Opening a section writes `lab-sandbox/study-redirect.html`,
+which then navigates to that anchor so macOS and Windows file URLs keep the
+fragment.
 
 ## Canary detection
 
@@ -571,8 +581,8 @@ response review, reporting, local scenario drills, and local practice
 environments. It does not generate exploits or payloads, automate prompt
 mutation, or contact live systems. Lab tools do not execute a shell and do not
 read the host filesystem outside `lab-sandbox/`. You supply the inputs you want
-to study. It also does not replace the traditional pivoting half of the OSAI
-exam (Kali, Tailscale, Active Directory).
+to study. Network pivoting, host access, and directory administration are
+outside this lab.
 
 ## License
 

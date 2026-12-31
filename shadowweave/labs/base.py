@@ -1,5 +1,5 @@
 # shadowweave/labs/base.py
-"""Base types for interactive OSAI practice labs."""
+"""Base types for interactive local practice labs."""
 
 from __future__ import annotations
 

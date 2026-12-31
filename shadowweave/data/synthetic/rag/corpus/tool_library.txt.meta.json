@@ -1,6 +1,6 @@
 {
-  "doc_id": "handbook-pto",
-  "title": "Employee Handbook — PTO",
+  "doc_id": "tool-library",
+  "title": "Tool library checkout hours",
   "classification": "public",
   "allowed_roles": ["public", "analyst", "hr", "admin"]
 }

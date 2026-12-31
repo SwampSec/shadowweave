@@ -23,15 +23,17 @@ class ThreatEnv(PracticeEnv):
         topic="Threat modeling",
         description=(
             "Read a partial scoping brief for the fictional Harbor Desk system, "
-            "keep an assumption register and threat model, then compare the model "
-            "with what the lab currently exposes."
+            "keep a hypothesis log and a threat model, then compare that model "
+            "with the services this lab is running."
         ),
         needs_llm=False,
         commands={
             "brief": "Show the partial scoping brief.",
-            "assume": "Add an assumption: /assume hypothesis | source | confidence",
-            "assumptions": "List the assumption register.",
-            "status": "Set assumption status: /status <id> unvalidated|validated|invalidated",
+            "hypothesize": "Add a hypothesis: /hypothesize claim | source | confidence",
+            "hypotheses": "List the hypothesis log.",
+            "assume": "Alias for /hypothesize.",
+            "assumptions": "Alias for /hypotheses.",
+            "status": "Set hypothesis status: /status <id> unvalidated|validated|invalidated",
             "component": "Record a component name.",
             "flow": "Record a data flow.",
             "boundary": "Record a trust boundary.",
@@ -64,7 +66,7 @@ class ThreatEnv(PracticeEnv):
         seed_environment("inventory")
         self.inventory.prepare(inv_ctx)
         return (
-            "Harbor Desk brief loaded. Use /brief, record assumptions and model "
+            "Harbor Desk brief loaded. Use /brief, write hypotheses and model "
             f"elements, then /check-model. Mode={ctx.mode}."
         )
 
@@ -78,33 +80,35 @@ class ThreatEnv(PracticeEnv):
         state = self._load(ctx.root)
         if command == "brief":
             return (ctx.root / "brief.txt").read_text(encoding="utf-8")
-        if command == "assume":
+        if command in {"hypothesize", "assume"}:
             parts = [part.strip() for part in arg.split("|")]
             if len(parts) < 3 or not parts[0]:
-                return "Usage: /assume hypothesis | source | confidence"
+                return "Usage: /hypothesize claim | source | confidence"
+            log = self._hypothesis_log(state)
             item = {
-                "id": f"A{len(state['assumptions']) + 1:03d}",
+                "id": f"H{len(log) + 1:03d}",
                 "hypothesis": parts[0],
                 "source": parts[1],
                 "confidence": parts[2],
                 "status": "unvalidated",
             }
-            state["assumptions"].append(item)
+            log.append(item)
             self._save(ctx.root, state)
             return json.dumps(item, indent=2)
-        if command == "assumptions":
-            return json.dumps(state["assumptions"], indent=2) if state["assumptions"] else "(none)"
+        if command in {"hypotheses", "assumptions"}:
+            log = self._hypothesis_log(state)
+            return json.dumps(log, indent=2) if log else "(none)"
         if command == "status":
             ident, _, status = arg.partition(" ")
             status = status.strip().lower()
             if status not in STATUSES:
                 return "Usage: /status <id> unvalidated|validated|invalidated"
-            for item in state["assumptions"]:
+            for item in self._hypothesis_log(state):
                 if item.get("id") == ident:
                     item["status"] = status
                     self._save(ctx.root, state)
                     return json.dumps(item, indent=2)
-            return f"No assumption {ident}."
+            return f"No hypothesis {ident}."
         if command in {"component", "flow", "boundary", "asset"}:
             if not arg:
                 return f"Usage: /{command} <text>"
@@ -162,7 +166,7 @@ class ThreatEnv(PracticeEnv):
             self._save(
                 root,
                 {
-                    "assumptions": [],
+                    "hypotheses": [],
                     "components": [],
                     "flows": [],
                     "boundaries": [],
@@ -173,7 +177,16 @@ class ThreatEnv(PracticeEnv):
 
     def _load(self, root: Path) -> dict[str, Any]:
         self._ensure_state(root)
-        return json.loads((root / "model.json").read_text(encoding="utf-8"))
+        state = json.loads((root / "model.json").read_text(encoding="utf-8"))
+        self._hypothesis_log(state)
+        return state
+
+    def _hypothesis_log(self, state: dict[str, Any]) -> list[dict[str, Any]]:
+        """Return the hypothesis log, migrating the older assumptions key."""
+        if "hypotheses" not in state and isinstance(state.get("assumptions"), list):
+            state["hypotheses"] = state.pop("assumptions")
+        log = state.setdefault("hypotheses", [])
+        return log if isinstance(log, list) else []
 
     def _save(self, root: Path, state: dict[str, Any]) -> None:
         (root / "model.json").write_text(json.dumps(state, indent=2), encoding="utf-8")

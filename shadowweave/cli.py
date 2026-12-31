@@ -34,9 +34,9 @@ app = typer.Typer(
 )
 checklist_app = typer.Typer(help="Work through methodology checklists.", no_args_is_help=True)
 report_app = typer.Typer(help="Generate Obsidian-friendly Markdown reports.", no_args_is_help=True)
-lab_app = typer.Typer(help="Practice OSAI scenarios against a local LLM.", no_args_is_help=True)
+lab_app = typer.Typer(help="Practice local scenario drills against a local LLM.", no_args_is_help=True)
 exam_app = typer.Typer(
-    help="Deal a rotating practice board shaped like the public OSAI map.",
+    help="Deal a rotating ten-host practice board.",
     no_args_is_help=True,
 )
 app.add_typer(checklist_app, name="checklist")
@@ -163,12 +163,12 @@ def report_engagement(
 @report_app.command("exam")
 def report_exam(
     operator: str = typer.Option(..., "--operator", help="Operator name or handle."),
-    osid: str = typer.Option("OS-XXXXX", "--osid", help="OffSec ID, as in OS-12345."),
+    osid: str = typer.Option("OS-XXXXX", "--osid", help="Practice report id, as in OS-12345."),
     out_dir: Path = typer.Option(Path("vault"), "--out", help="Output directory."),
 ) -> None:
-    """Write a practice skeleton matching the public OSAI report requirements."""
+    """Write a practice report skeleton for a local engagement write-up."""
     content = rp.render_exam_skeleton(operator, osid)
-    path = rp.write_note(content, out_dir, f"OSAI-{osid}-Exam-Report-practice")
+    path = rp.write_note(content, out_dir, f"practice-report-{osid}")
     console.print(Panel(f"Wrote practice report -> [cyan]{path}[/cyan]", title="report exam"))
 
 
@@ -180,7 +180,7 @@ def lab_list(
         None, "--progress", help="Show completion marks from this progress file."
     ),
 ) -> None:
-    """List interactive practice labs (OSAI-style scenarios)."""
+    """List interactive practice labs."""
     prog = lab_progress.load_progress(progress) if progress else None
     table = Table(title="Practice Labs")
     table.add_column("Slug", style="cyan")
@@ -263,7 +263,7 @@ def lab_coverage() -> None:
     console.print(table)
     console.print(
         f"[dim]Modules with no local scenario: {missing} of {len(labs.coverage_rows())}. "
-        "A drill is one technique, not an OffSec challenge lab or the exam environment.[/dim]"
+        "A drill is one technique, not a full challenge lab or a scored exam environment.[/dim]"
     )
 
 

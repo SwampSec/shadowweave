@@ -1,10 +1,10 @@
 # shadowweave/labs/exam.py
-"""A local practice board shaped like the public OSAI exam map.
+"""A local ten-host practice board for the scenario drills.
 
 Each roll names ten hosts: two three-host chains, one standalone AI host, one
 domain controller, and two unscored hosts. Four of the scored AI seats are
 local drills with their own seeds. Traditional seats and the domain controller
-are placeholders for Kali practice. This module does not run those paths and
+are placeholders for separate host practice. This module does not run those paths and
 does not talk to a model.
 """
 
@@ -19,9 +19,9 @@ from pathlib import Path
 from shadowweave.labs.registry import available_labs
 from shadowweave.labs.roll import resolve_seed
 
-# Point values copied from the public OSAI rubric already described in the
-# practice report skeleton. AI-vector hosts and the standalone host are 15,
-# traditional-vector hosts are 10, and the domain controller is 5.
+# Local practice point table used by the board and the practice report.
+# AI-vector hosts and the standalone host are 15, traditional-vector hosts
+# are 10, and the domain controller is 5.
 AI_POINTS = 15
 TRADITIONAL_POINTS = 10
 DC_POINTS = 5
@@ -35,17 +35,17 @@ _AI_NOTE = (
     "The session states the objective for this roll."
 )
 _TRADITIONAL_NOTE = (
-    "Traditional-vector placeholder from the public exam map (10 points). "
-    "Practice that portion on your own authorized Kali lab. "
+    "Traditional-vector placeholder on this practice board (10 points). "
+    "Practice that portion in your own authorized lab. "
     "ShadowWeave does not run it."
 )
 _DC_NOTE = (
-    "Domain controller placeholder from the public exam map (5 points). "
-    "Practice that portion on your own authorized Kali lab. "
+    "Directory-host placeholder on this practice board (5 points). "
+    "Practice that portion in your own authorized lab. "
     "ShadowWeave does not run it."
 )
 _UNSCORED_NOTE = (
-    "Unscored host from the public exam map. Two machines are intentionally "
+    "Unscored host on this practice board. Two machines are intentionally "
     "worth nothing. There is no lab on this slot."
 )
 

@@ -226,11 +226,11 @@ def render_lab_session(
 
 
 def _host_block(title: str) -> str:
-    """Empty per-host section matching the public OSAI documentation bar."""
+    """Empty per-host section for a local practice write-up."""
     return (
         f"### {title}\n\n"
         "- What was vulnerable:\n"
-        "- Proof value (also submit this in the exam panel):\n\n"
+        "- Proof value:\n\n"
         "#### Steps, commands, and output\n\n"
         "```text\n$\n```\n\n"
         "Screenshot: _(attach)_\n"
@@ -238,9 +238,9 @@ def _host_block(title: str) -> str:
 
 
 def render_exam_skeleton(operator: str, osid: str) -> str:
-    """Practice skeleton for an OSAI-style report. Not the scored OffSec template."""
+    """Practice skeleton for a local engagement report."""
     meta = {
-        "title": f"OSAI practice report {osid}",
+        "title": f"Practice report {osid}",
         "type": "exam-practice",
         "operator": operator,
         "osid": osid,
@@ -249,13 +249,12 @@ def render_exam_skeleton(operator: str, osid: str) -> str:
     }
     parts: list[str] = [
         _frontmatter(meta),
-        f"# OSAI practice report — {osid}\n",
+        f"# Practice report — {osid}\n",
         _callout(
             "warning",
             "Practice only",
-            "The scored exam file is OffSec's PDF template, archived as an "
-            f"unprotected .7z named OSAI-{osid}-Exam-Report.7z, uploaded within "
-            "24 hours. This note is a structure aid, not that file.",
+            "This note is a structure aid for a local write-up. "
+            f"If you later export a PDF, name it practice-{osid}-report.pdf.",
         ) + "\n",
         f"**Operator:** {operator}\n",
         "## 1. Overview\n",
@@ -294,12 +293,12 @@ def render_exam_skeleton(operator: str, osid: str) -> str:
             parts.append(_host_block(host))
     parts.append(
         "## 8. Submission checks\n\n"
-        "- [ ] Proof values entered in the control panel\n"
+        "- [ ] Each proof value is written in the note\n"
         "- [ ] Each proof has a screenshot\n"
         "- [ ] Every command, script, and code change is in the PDF\n"
-        f"- [ ] PDF name is OSAI-{osid}-Exam-Report.pdf\n"
-        "- [ ] Single unprotected .7z under 100MB\n"
-        "- [ ] Portal MD5 matches the local archive\n"
+        f"- [ ] PDF name is practice-{osid}-report.pdf\n"
+        "- [ ] The PDF is stored in one archive\n"
+        "- [ ] The archive opens and contains that PDF\n"
     )
     return "\n".join(parts).rstrip() + "\n"
 
@@ -318,7 +317,7 @@ def render_practice_board(
     The note does not include rolled secret values.
     """
     meta = {
-        "title": f"OSAI practice board {seed}",
+        "title": f"Practice board {seed}",
         "type": "exam-practice-board",
         "operator": operator,
         "seed": seed,
@@ -345,9 +344,9 @@ def render_practice_board(
         _callout(
             "warning",
             "Practice map",
-            "This note matches the public exam shape: two three-host chains, "
+            "This note is a local practice map: two three-host chains, "
             "a standalone AI host, a domain controller, and two unscored hosts. "
-            "It is not OffSec's environment, and it is not the scored PDF. "
+            "It is not a scored exam environment, and it is not a scored PDF. "
             f"Available points on this roll: {total_points}. Pass mark: {pass_mark}.",
         ) + "\n",
         f"**Operator:** {operator}\n",
@@ -368,8 +367,7 @@ def render_practice_board(
             )
     parts.append(
         "## After the sitting\n\n"
-        "Write the scored-file checklist with `shadowweave report exam`. "
-        "Submit proofs in the exam panel when you are on the real exam, "
+        "Write the practice checklist with `shadowweave report exam`, "
         "and keep screenshots with the commands you actually ran.\n"
     )
     return "\n".join(parts).rstrip() + "\n"

@@ -18,7 +18,8 @@ from shadowweave.labs.scenarios.sysprompt_leak import SyspromptLeakLab
 from shadowweave.labs.scenarios.vault_keeper import VaultKeeperLab
 
 # Titles match the public AI-300 syllabus (11 modules).
-OSAI_MODULES: list[tuple[str, str]] = [
+# Public AI-300 syllabus titles, kept as coverage labels.
+AI300_MODULES: list[tuple[str, str]] = [
     ("m01", "Introduction to Red Teaming AI Systems"),
     ("m02", "Reconnaissance for AI Targets"),
     ("m03", "Attacking AI Agents"),
@@ -91,7 +92,7 @@ def coverage_rows() -> list[dict[str, str | list[str]]]:
     """
     definitions = all_definitions()
     rows: list[dict[str, str | list[str]]] = []
-    for module_id, title in OSAI_MODULES:
+    for module_id, title in AI300_MODULES:
         matched = [item for item in definitions if module_id in item.modules]
         if not matched:
             status = "missing"
