@@ -203,50 +203,50 @@ def _ai300_modules() -> Checklist:
 
 
 def _osai_exam_day() -> Checklist:
-    """Logistics from the public OSAI exam guide. No attack procedures."""
+    """Exam-day logistics for a local practice write-up. No attack procedures."""
     items = [
         ChecklistItem(
-            "kali", "Local Kali and Tailscale",
-            "Connectivity is a local Kali VM plus Tailscale. Browser-based My Kali is not in the exam.",
+            "kali", "Local workstation ready",
+            "Confirm the practice machine, network path, and local model are the ones you intend to use.",
         ),
         ChecklistItem(
-            "map", "Map the environment",
-            "Track two three-host chains, the standalone AI host, the domain controller, and two unscored hosts.",
+            "map", "Map the practice board",
+            "Track the two host chains, the standalone seat, the directory host, and the two unscored seats.",
         ),
         ChecklistItem(
-            "notes", "Contemporaneous notes",
-            "Record every command, result, and where each credential was tried. The report is scored.",
+            "notes", "Notes as you go",
+            "Record each command, result, and where a credential was tried while the session is still fresh.",
         ),
         ChecklistItem(
-            "proof-panel", "Proof in the control panel",
-            "Submit each proof in the exam panel. A screenshot alone does not score.",
+            "proof-panel", "Record each proof value",
+            "Write the proof value in the practice note. A screenshot alone is not the record.",
         ),
         ChecklistItem(
-            "proof-shot", "Proof screenshot",
-            "Screenshot each proof. Missing shots cannot be added after you submit.",
+            "proof-shot", "Keep a screenshot",
+            "Save a screenshot beside each proof while the session is still open.",
         ),
         ChecklistItem(
             "repro", "Reproducible steps",
-            "Write steps a competent reader can repeat, including scripts, edits, and console output.",
+            "Write steps another reader can repeat, including scripts, edits, and console output.",
         ),
         ChecklistItem(
             "pdf-name", "PDF file name",
-            "The scored report is a PDF named OSAI-<OSID>-Exam-Report.pdf.",
+            "Name the practice PDF with the report id used for this write-up.",
         ),
         ChecklistItem(
-            "archive", "7z archive",
-            "Put that PDF alone in an unprotected .7z with the same base name, under 100MB.",
+            "archive", "Archive the PDF",
+            "Keep the practice PDF in one archive with the same base name.",
         ),
         ChecklistItem(
-            "deadline", "24-hour report window",
-            "Upload within 24 hours after the exam ends. Submission is final.",
+            "deadline", "Finish the write-up",
+            "Complete the practice report before you close the session.",
         ),
         ChecklistItem(
-            "md5", "Verify the upload",
-            "Compare the portal MD5 with md5sum of the local .7z before you disconnect.",
+            "md5", "Check the archive",
+            "Confirm the archive opens and contains the PDF you meant to keep.",
         ),
     ]
-    return Checklist(name="OSAI Exam Day", slug="osai-exam-day", items=items)
+    return Checklist(name="Exam Day Logistics", slug="osai-exam-day", items=items)
 
 
 _BUILTIN_BUILDERS = {

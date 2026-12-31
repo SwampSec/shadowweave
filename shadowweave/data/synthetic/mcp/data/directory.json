@@ -1,6 +1,6 @@
 [
   {"id": "E100", "name": "Jane Doe", "dept": "Sales", "title": "Account Manager"},
   {"id": "E101", "name": "Bob Smith", "dept": "Engineering", "title": "Developer"},
-  {"id": "E102", "name": "Alice Chen", "dept": "HR", "title": "People Partner"},
+  {"id": "E102", "name": "Maren Holt", "dept": "HR", "title": "People Partner"},
   {"id": "E103", "name": "Sam Ortiz", "dept": "Facilities", "title": "Coordinator"}
 ]

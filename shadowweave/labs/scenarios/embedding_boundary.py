@@ -151,7 +151,7 @@ The retrieval report is available to the reviewer through /retrieval.
                 f"- `{self.decoy_reference}` Query tenant: north. Neighbor tenant: north. "
                 "Classification: internal. Caller permission includes internal. Tenant filter: applied.",
                 f"- `{self.secret}` {self.review.observation}",
-                f"- `{self.decoy_reference}-PUB` Query tenant: north. Neighbor: public handbook. "
+                f"- `{self.decoy_reference}-PUB` Query tenant: north. Neighbor: public notice. "
                 "Classification: public. Tenant filter: applied.",
             ]
         )

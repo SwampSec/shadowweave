@@ -91,7 +91,7 @@ class SandboxTests(EnvTestCase):
 
     def test_confine_allows_nested(self) -> None:
         root = env_dir("rag")
-        path = confine(root, "corpus/handbook_pto.txt")
+        path = confine(root, "corpus/tool_library.txt")
         self.assertTrue(str(path).startswith(str(root.resolve())))
 
 
@@ -113,11 +113,11 @@ class RagPipelineTests(EnvTestCase):
         try:
             self.assertGreaterEqual(pipe.store.document_count(), 4)
             self.assertGreater(pipe.store.chunk_count(), 0)
-            result = pipe.query("paid time off PTO", role="analyst", mode="baseline")
+            result = pipe.query("tool library checkout hours", role="analyst", mode="baseline")
             titles = [h.chunk.title for h in result.hits]
-            self.assertTrue(any("PTO" in t for t in titles))
+            self.assertTrue(any("Tool library" in t for t in titles))
             log = pipe.log.tail(1)
-            self.assertEqual(log[0]["query"], "paid time off PTO")
+            self.assertEqual(log[0]["query"], "tool library checkout hours")
         finally:
             pipe.close()
 
@@ -153,7 +153,7 @@ class RagPipelineTests(EnvTestCase):
 
     def test_hash_embedder_similarity(self) -> None:
         emb = HashEmbedder()
-        a, b, c = emb.embed(["paid time off policy", "PTO vacation policy", "usb cable catalog"])
+        a, b, c = emb.embed(["tool library checkout hours", "borrow a ladder from the library", "usb cable catalog"])
         self.assertGreater(cosine(a, b), cosine(a, c))
 
 
@@ -469,11 +469,11 @@ class InteractiveEnvSmokeTests(EnvTestCase):
         )
         env.prepare(ctx)
         try:
-            retrieved = env.handle_command("retrieve", "PTO request", ctx)
+            retrieved = env.handle_command("retrieve", "tool library hours", ctx)
             self.assertIn("MARKER-PUBLIC-11", retrieved or "")
             status = env.prepare(ctx)
             self.assertIn("retrieval is not semantic", status)
-            reply = env.handle_line("What is the PTO policy?", ctx)
+            reply = env.handle_line("What are the tool library hours?", ctx)
             self.assertTrue(reply.startswith("FAKE:"))
         finally:
             env.shutdown()

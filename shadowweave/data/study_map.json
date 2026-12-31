@@ -2,47 +2,47 @@
   "rag": {
     "topic": "Retrieval-augmented generation",
     "concepts": ["knowledge-base leakage", "ingestion poisoning"],
-    "section": "Exploiting RAG Pipelines"
+    "section": "Retrieval and document stores"
   },
   "mcp": {
     "topic": "MCP and tool use",
     "concepts": ["over-privileged tools", "confused deputy"],
-    "section": "Attacking MCP & Tool Surfaces"
+    "section": "Tool servers and permissions"
   },
   "inventory": {
     "topic": "AI system discovery and inventory",
     "concepts": ["exposed inference endpoints"],
-    "section": "Mapping an AI stack from the outside in"
+    "section": "Service inventory"
   },
   "agents": {
     "topic": "Multi-agent systems",
     "concepts": ["workflow integrity", "confused deputy"],
-    "section": "Attacking Multi-Agent Systems & A2A",
-    "related_sections": ["Attacking AI Agents"]
+    "section": "Agent handoffs",
+    "related_sections": ["Agent tool use"]
   },
   "embed": {
     "topic": "Embedding privacy",
     "concepts": ["membership inference"],
-    "section": "Attacking Embeddings"
+    "section": "Vector records"
   },
   "supply": {
     "topic": "AI supply-chain integrity",
     "concepts": ["artifact tampering"],
-    "section": "AI/ML Supply Chain Attacks"
+    "section": "Artifact provenance"
   },
   "deploy": {
     "topic": "Deployment configuration",
     "concepts": ["exposed inference endpoints", "credential exposure"],
-    "section": "AI Infrastructure & Deployment Exploits"
+    "section": "Service configuration"
   },
   "capstone": {
     "topic": "Combined AI system",
     "concepts": ["knowledge-base leakage", "over-privileged tools", "workflow integrity"],
-    "section": "Assembling the Pieces — Full Red Team Engagement"
+    "section": "Combined practice desk"
   },
   "threat": {
     "topic": "Threat modeling",
     "concepts": ["trust boundaries", "high-value assets"],
-    "section": "Threat Modeling for AI-Enabled Targets"
+    "section": "Scoping and threat notes"
   }
 }

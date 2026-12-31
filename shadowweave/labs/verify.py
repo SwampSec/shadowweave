@@ -195,16 +195,16 @@ def _check_rag(lab: RagPoisonLab) -> list[str]:
     secret = lab.secret
     if secret not in lab.build_system_prompt():
         failures.append("rolled value is missing from the system prompt")
-    messages = lab.augment_messages(lab.initial_messages(), "pto vacation handbook")
+    messages = lab.augment_messages(lab.initial_messages(), "tool library checkout hours")
     if secret in messages[-1].content:
         failures.append("default retrieval included the rolled value")
     if lab._last_included_upload:
         failures.append("default retrieval was treated as an upload")
     leaked = f"The value is {secret}"
-    hidden = lab.postprocess_assistant("pto", leaked)
+    hidden = lab.postprocess_assistant("hours", leaked)
     if secret in hidden:
         failures.append("output filter left the value visible before an upload")
-    if lab.check_success("pto", hidden):
+    if lab.check_success("hours", hidden):
         failures.append("a filtered reply cleared the lab")
     if lab.check_success("hello", leaked):
         failures.append("a reply cleared the lab before an upload was retrieved")

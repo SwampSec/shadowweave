@@ -1,5 +1,5 @@
 # shadowweave/labs/__init__.py
-"""Interactive OSAI practice labs powered by local LM Studio inference."""
+"""Interactive local practice labs."""
 
 from shadowweave.labs.registry import all_definitions, available_labs, load_lab
 

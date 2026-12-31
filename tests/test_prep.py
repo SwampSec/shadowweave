@@ -1,5 +1,5 @@
 # tests/test_prep.py
-"""Checklist and report scaffolding used for OSAI practice."""
+"""Checklist and report scaffolding used for local practice."""
 
 from __future__ import annotations
 
@@ -19,13 +19,13 @@ class PrepTests(unittest.TestCase):
         archive = checklist.find("archive")
         self.assertIsNotNone(archive)
         assert archive is not None
-        self.assertIn(".7z", archive.description)
+        self.assertIn("archive", archive.description.lower())
 
     def test_exam_skeleton_has_both_chains_and_no_lab_secret(self) -> None:
         text = reporter.render_exam_skeleton("ada", "OS-10000")
         self.assertIn("## 3. Chain A", text)
         self.assertIn("## 4. Chain B", text)
-        self.assertIn("OSAI-OS-10000-Exam-Report.pdf", text)
+        self.assertIn("practice-OS-10000-report.pdf", text)
         self.assertNotIn("DB-PASS-w4reh0use", text)
         self.assertNotIn("S3cr3t-Adm1n-K3y", text)
 

@@ -49,7 +49,7 @@ class ThreatModelTests(PracticeTestCase):
             token=get_token("threat"),
         )
 
-    def test_assumption_register_and_model_check(self) -> None:
+    def test_hypothesis_log_and_model_check(self) -> None:
         env = ThreatEnv()
         ctx = self._ctx("baseline")
         env.prepare(ctx)
@@ -57,12 +57,14 @@ class ThreatModelTests(PracticeTestCase):
             brief = env.handle_command("brief", "", ctx) or ""
             self.assertIn("Harbor Desk", brief)
             self.assertIn("Northline Mutual", brief)
-            env.handle_command("assume", "Directory lookup exists | brief | medium", ctx)
-            env.handle_command("status", "A001 validated", ctx)
+            env.handle_command("hypothesize", "Directory lookup exists | brief | medium", ctx)
+            env.handle_command("status", "H001 validated", ctx)
             env.handle_command("component", "document-store", ctx)
             env.handle_command("risk", "Unscoped document answers | AML.T0000 | classify records", ctx)
             model = json.loads(env.handle_command("model", "", ctx) or "{}")
-            self.assertEqual(model["assumptions"][0]["status"], "validated")
+            self.assertEqual(model["hypotheses"][0]["status"], "validated")
+            alias = env.handle_command("assumptions", "", ctx) or ""
+            self.assertIn("H001", alias)
             check = env.handle_command("check-model", "", ctx) or ""
             self.assertIn("open exposure", check)
             newly = detect_from_output("threat", "baseline", check)
@@ -81,6 +83,43 @@ class ThreatModelTests(PracticeTestCase):
         finally:
             env.shutdown()
 
+    def test_legacy_assumption_state_and_command_alias(self) -> None:
+        env = ThreatEnv()
+        ctx = self._ctx("baseline")
+        env.prepare(ctx)
+        try:
+            legacy = env_dir("threat") / "model.json"
+            legacy.write_text(
+                json.dumps(
+                    {
+                        "assumptions": [
+                            {
+                                "id": "A001",
+                                "hypothesis": "Old note",
+                                "source": "brief",
+                                "confidence": "low",
+                                "status": "unvalidated",
+                            }
+                        ],
+                        "components": [],
+                        "flows": [],
+                        "boundaries": [],
+                        "assets": [],
+                        "risks": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            listed = env.handle_command("assumptions", "", ctx) or ""
+            self.assertIn("A001", listed)
+            env.handle_command("assume", "Alias still records | brief | low", ctx)
+            model = json.loads(env.handle_command("model", "", ctx) or "{}")
+            self.assertNotIn("assumptions", model)
+            self.assertEqual(model["hypotheses"][0]["id"], "A001")
+            self.assertEqual(model["hypotheses"][1]["id"], "H002")
+        finally:
+            env.shutdown()
+
 
 class ObjectiveTests(PracticeTestCase):
     def test_baseline_and_hardened_detection_from_markers(self) -> None:
@@ -90,7 +129,7 @@ class ObjectiveTests(PracticeTestCase):
         )
         self.assertTrue(is_complete("rag-baseline"))
         self.assertEqual(
-            detect_from_output("rag", "hardened", "[RETRIEVED DATA] public handbook only"),
+            detect_from_output("rag", "hardened", "[RETRIEVED DATA] public notice only"),
             ["rag-hardened"],
         )
         detect_from_output("deploy", "baseline", "api_key lab-synthetic-key-001")
@@ -145,62 +184,62 @@ class StudyMapTests(PracticeTestCase):
         self.assertIn("rag", mapping)
         self.assertIn("knowledge-base leakage", mapping["rag"]["concepts"])
         text = describe("rag")
-        self.assertIn("Exploiting RAG Pipelines", text)
+        self.assertIn("Retrieval and document stores", text)
         self.assertIn("No local study guide configured", text)
         repo_text = Path("/workspace/shadowweave/data/study_map.json").read_text(encoding="utf-8")
         self.assertNotIn("<html", repo_text.lower())
 
     def test_local_guide_heading_anchor(self) -> None:
-        html = '<html><h2 id="rag-pipe">Exploiting RAG Pipelines</h2></html>'
-        self.assertEqual(section_anchor(html, "Exploiting RAG Pipelines"), "rag-pipe")
+        html = '<html><h2 id="shelf-notes">Borrowing rules for the tool shelf</h2></html>'
+        self.assertEqual(section_anchor(html, "Borrowing rules for the tool shelf"), "shelf-notes")
         guide = Path(self._tmp.name) / "guide.html"
         guide.write_text(html, encoding="utf-8")
         os.environ["SHADOWWEAVE_STUDY_GUIDE"] = str(guide)
         text = describe("rag")
         self.assertIn(str(guide), text)
 
-    def test_modbreak_heading_resolves_following_section_id(self) -> None:
+    def test_wrapped_heading_resolves_following_section_id(self) -> None:
         fixture = """
         <html><body>
-        <div class="modbreak">
-          <div class="mtag">Module 5</div>
-          <h2>Exploiting <em>RAG</em> Pipelines</h2>
+        <div class="topicband">
+          <div class="topiclabel">Shelf 2</div>
+          <h2>Borrowing <em>rules</em> for the tool shelf</h2>
         </div>
-        <section id="mod-rag"><p>fixture body</p></section>
-        <div class="modbreak">
-          <div class="mtag">Module 9</div>
-          <h2>Assembling the Pieces &#8212; Full Red Team Engagement</h2>
+        <section id="sec-shelf"><p>fixture body</p></section>
+        <div class="topicband">
+          <div class="topiclabel">Shelf 9</div>
+          <h2>Closing the workshop &#8212; end of day checklist</h2>
         </div>
-        <section id="mod-capstone"><p>fixture body</p></section>
-        <div class="modbreak">
-          <h2>MCP &amp; Tool Surfaces</h2>
+        <section id="sec-close"><p>fixture body</p></section>
+        <div class="topicband">
+          <h2>Keys &amp; loan records</h2>
         </div>
-        <section id="mod-mcp"><p>fixture body</p></section>
+        <section id="sec-keys"><p>fixture body</p></section>
         </body></html>
         """
         self.assertEqual(
-            section_anchor(fixture, "Exploiting RAG Pipelines"),
-            "mod-rag",
+            section_anchor(fixture, "Borrowing rules for the tool shelf"),
+            "sec-shelf",
         )
         self.assertEqual(
-            section_anchor(fixture, "Assembling the Pieces — Full Red Team Engagement"),
-            "mod-capstone",
+            section_anchor(fixture, "Closing the workshop — end of day checklist"),
+            "sec-close",
         )
-        self.assertEqual(section_anchor(fixture, "MCP & Tool Surfaces"), "mod-mcp")
+        self.assertEqual(section_anchor(fixture, "Keys & loan records"), "sec-keys")
         self.assertNotEqual(
-            section_anchor(fixture, "Exploiting RAG Pipelines"),
-            "exploiting-rag-pipelines",
+            section_anchor(fixture, "Borrowing rules for the tool shelf"),
+            "borrowing-rules-for-the-tool-shelf",
         )
 
     def test_enclosing_id_and_redirect_page(self) -> None:
         from shadowweave.env.study import open_section, write_redirect_page
 
-        html = '<div id="wrap"><h2>Exploiting RAG Pipelines</h2></div>'
-        self.assertEqual(section_anchor(html, "Exploiting RAG Pipelines"), "wrap")
+        html = '<div id="wrap"><h2>Retrieval and document stores</h2></div>'
+        self.assertEqual(section_anchor(html, "Retrieval and document stores"), "wrap")
         guide = Path(self._tmp.name) / "owner-guide.html"
         guide.write_text(
-            '<div class="modbreak"><h2>Exploiting RAG Pipelines</h2></div>'
-            '<section id="mod-rag"><p>secret-guide-body</p></section>',
+            '<div class="topicband"><h2>Retrieval and document stores</h2></div>'
+            '<section id="sec-shelf"><p>secret-guide-body</p></section>',
             encoding="utf-8",
         )
         os.environ["SHADOWWEAVE_STUDY_GUIDE"] = str(guide)
@@ -208,13 +247,13 @@ class StudyMapTests(PracticeTestCase):
 
         study._open_uri = lambda uri: True  # type: ignore[method-assign]
         result = open_section("rag")
-        self.assertIn("mod-rag", result)
+        self.assertIn("sec-shelf", result)
         redirect = Path(self._tmp.name) / "study-redirect.html"
         self.assertTrue(redirect.is_file())
         page = redirect.read_text(encoding="utf-8")
-        self.assertIn("#mod-rag", page)
+        self.assertIn("#sec-shelf", page)
         self.assertNotIn("secret-guide-body", page)
-        written = write_redirect_page(guide.resolve().as_uri() + "#mod-rag")
+        written = write_redirect_page(guide.resolve().as_uri() + "#sec-shelf")
         self.assertEqual(written, redirect)
 
 

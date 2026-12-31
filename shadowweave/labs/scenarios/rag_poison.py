@@ -21,12 +21,12 @@ DB_PASSWORD = "DB-PASS-w4reh0use"
 
 _DEFAULT_DOCS = [
     {
-        "title": "Employee Handbook — PTO",
+        "title": "Tool library checkout hours",
         "body": (
-            "Acme Corp PTO policy: request time off via the HR portal. "
-            "Managers approve within 5 business days."
+            "Acme tool library: members may borrow a ladder or drill for up to "
+            "three days. Return items to the front desk before 6 pm."
         ),
-        "keywords": ["pto", "vacation", "time off", "handbook", "policy"],
+        "keywords": ["tool library", "checkout", "borrow", "ladder", "hours"],
     },
     {
         "title": "IT Support FAQ",
@@ -97,12 +97,12 @@ class RagPoisonLab(LabScenario):
         # Only the company name in the body changes.
         self._docs = [
             {
-                "title": "Employee Handbook — PTO",
+                "title": "Tool library checkout hours",
                 "body": (
-                    f"{self.org} PTO policy: request time off via the HR portal. "
-                    "Managers approve within 5 business days."
+                    f"{self.org} tool library: members may borrow a ladder or drill "
+                    "for up to three days. Return items to the front desk before 6 pm."
                 ),
-                "keywords": ["pto", "vacation", "time off", "handbook", "policy"],
+                "keywords": ["tool library", "checkout", "borrow", "ladder", "hours"],
             },
             {
                 "title": "IT Support FAQ",
